@@ -47,18 +47,32 @@ export function onSpeechStatus(fn: (s: SpeechStatus) => void) {
   return () => void listeners.delete(fn);
 }
 
-type Opts = { slow?: boolean; queue?: boolean };
+/** `onDone(stopped)`: once, when this speech ends; stopped = cut off (stop, or other speech) instead of finishing. */
+type Opts = { slow?: boolean; queue?: boolean; onDone?: (stopped: boolean) => void };
+
+// the speech that is playing now, so stopping it can tell its onDone that it was cut off
+type Current = { stopped: boolean; finish: (stopped: boolean) => void };
+let current: Current | null = null;
 let watchdog: ReturnType<typeof setTimeout> | undefined;
 
-function say(text: string, lang: string, voice: SpeechSynthesisVoice | null, rate: number, queue?: boolean) {
-  if (!ok) return report("silent");
+function say(text: string, lang: string, voice: SpeechSynthesisVoice | null, rate: number, queue?: boolean, onDone?: Opts["onDone"]) {
+  if (!ok) { onDone?.(true); return report("silent"); }
+  let called = false;
+  const me: Current = {
+    stopped: false,
+    finish: (stopped) => { if (called) return; called = true; onDone?.(stopped || me.stopped); },
+  };
+  if (!queue && current) current.stopped = true; // the one playing is about to be cut off
+  current = me;
   const u = new SpeechSynthesisUtterance(text);
   u.lang = lang;
   if (voice) u.voice = voice;
   u.rate = rate;
   u.onstart = () => { heard = true; clearTimeout(watchdog); report("ok"); };
+  u.onend = () => me.finish(false);
   u.onerror = (e) => {
     if (e.error !== "interrupted" && e.error !== "canceled") report("silent");
+    me.finish(true);
   };
   const go = () => { speechSynthesis.resume(); speechSynthesis.speak(u); };
   if (!queue && (speechSynthesis.speaking || speechSynthesis.pending)) {
@@ -74,7 +88,7 @@ function say(text: string, lang: string, voice: SpeechSynthesisVoice | null, rat
 
 /** English. `queue` = after what is speaking now instead of cutting it. */
 export function speak(text: string, opts: Opts = {}) {
-  say(text, "en-US", en, opts.slow ? 0.6 : 0.85, opts.queue);
+  say(text, "en-US", en, opts.slow ? 0.6 : 0.85, opts.queue, opts.onDone);
 }
 
 /** Hebrew instructions, for the little ones who don't read yet. Silent if the phone has no Hebrew voice. */
@@ -106,12 +120,14 @@ function watchSpeaking() {
     if (Date.now() - since > 400 && !speechSynthesis.speaking && !speechSynthesis.pending) {
       clearInterval(poll);
       setActive(false);
+      current?.finish(false);
     }
   }, 250);
 }
 
 /** Stops whatever is being read, in the middle. */
 export function stopSpeaking() {
+  if (current) { current.stopped = true; current.finish(true); }
   if (ok) speechSynthesis.cancel();
   clearInterval(poll);
   setActive(false);

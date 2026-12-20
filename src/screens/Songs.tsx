@@ -1,10 +1,11 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { SongLesson } from "../content/songs";
 import type { Progress } from "../lib/progress";
 import { findSong, pickWords } from "../lib/lyrics";
 import { translateLines } from "../lib/translate";
 import { formFromSong, isMine, newSongId, songFromForm, youtubeId } from "../lib/songs";
-import { isSpeaking, onSpeaking, speak, stopSpeaking } from "../lib/speech";
+import { speak } from "../lib/speech";
+import { ReaderBar, useReader } from "./Reader";
 import { Stars, TopBar } from "./ui";
 
 // ---------- the list of songs ----------
@@ -153,8 +154,7 @@ export function SongView({ song, onBack, onQuiz, canQuiz }:
   { song: SongLesson; onBack: () => void; onQuiz: () => void; canQuiz: boolean }) {
   const [showHe, setShowHe] = useState(true);
   const [playing, setPlaying] = useState(false);
-  const [reading, setReading] = useState(isSpeaking);
-  useEffect(() => onSpeaking(setReading), []);
+  const reader = useReader(song.lines.map((l) => l.en), true);
   const vid = youtubeId(song.youtube);
   const hasHe = song.lines.some((l) => l.he);
   const search = `https://www.youtube.com/results?search_query=${encodeURIComponent(song.title + " song for kids")}`;
@@ -180,20 +180,18 @@ export function SongView({ song, onBack, onQuiz, canQuiz }:
 
       <div className="row">
         {hasHe && <button className="btn ghost" onClick={() => setShowHe(!showHe)}>{showHe ? "להסתיר תרגום" : "תרגום לעברית"}</button>}
-        {reading
-          ? <button className="btn ghost" onClick={stopSpeaking}>⏹ לעצור</button>
-          : <button className="btn ghost" onClick={() => song.lines.forEach((l, i) => speak(l.en, { slow: true, queue: i > 0 }))}>🔊 להקריא לאט</button>}
       </div>
 
       <div className="card story">
         {song.lines.map((l, i) => (
-          <button key={i} className="story-line" onClick={() => speak(l.en, { slow: true })}>
+          <button key={i} className={`story-line ${reader.mode !== "idle" && reader.at === i ? "reading" : ""}`} onClick={() => reader.jump(i)}>
             <span dir="ltr">{l.en}</span>
             {showHe && l.he && <span className="muted">{l.he}</span>}
           </button>
         ))}
       </div>
-      <p className="muted center">לוחצים על שורה כדי לשמוע אותה לאט</p>
+      <ReaderBar r={reader} total={song.lines.length} />
+      <p className="muted center">לוחצים על שורה כדי לשמוע אותה לאט, ו-▶ ממשיך משם עד הסוף</p>
 
       {song.words.length > 0 && (
         <>

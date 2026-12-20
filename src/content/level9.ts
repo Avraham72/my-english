@@ -7,7 +7,7 @@ export const level9: Level = {
   id: "l9",
   title: "רמה 9 - מומחים",
   subtitle: "הכי קשה: אוצר מילים נדיר, ניבים, דקדוק מתקדם וטקסטים ארוכים",
-  color: "#1d1442",
+  color: "#0b0b0f", // black, with a gold outline (vivid.css) so it stands out on the dark background
   lessons: [
     {
       id: "expert-words-1", kind: "words", title: "אוצר מילים נדיר 1", pic: "💎",

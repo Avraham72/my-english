@@ -15,7 +15,7 @@ export function HomeScreen({ progress, onOpen }: { progress: Progress; onOpen: (
         <div className="total-line"><span className="total">⭐ {total} כוכבים</span></div>
       </header>
       {LEVELS.map((level, i) => (
-        <button key={level.id} className="card level" style={{ borderColor: level.color, ["--c" as string]: level.color }}
+        <button key={level.id} data-level={level.id} className="card level" style={{ borderColor: level.color, ["--c" as string]: level.color }}
           onClick={() => onOpen(i)}>
           <div className="level-title" style={{ color: level.color }}>{level.title}</div>
           <div className="muted">{level.subtitle}</div>

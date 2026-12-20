@@ -190,3 +190,15 @@ button:disabled { opacity: 0.45; cursor: default; }
 /* the song video stays at the top while the lyrics scroll under it */
 .video-dock { position: sticky; top: var(--appbar-h, 0px); z-index: 4; margin: -4px -16px 0; padding: 4px 16px 8px;
   background: var(--bg); }
+
+/* the playback bar for long texts: stays at the bottom of the screen while the text scrolls */
+.reader-bar { position: sticky; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 6; align-self: center;
+  display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 999px; background: #fff;
+  border: 3px solid #1d1442; box-shadow: 0 5px 0 #1d1442; color: #1d1442; }
+.rb { width: 46px; height: 46px; border-radius: 50%; border: 3px solid #1d1442; background: #fff; font-size: 1.2rem;
+  display: grid; place-items: center; padding: 0; color: #1d1442; }
+.rb.main { width: 58px; height: 58px; background: #ff2d7a; color: #fff; font-size: 1.5rem; }
+.rb:disabled { opacity: 0.35; }
+.rb-pos { font-weight: 900; min-width: 48px; text-align: center; }
+.story-line.reading { background: #fff36b; box-shadow: inset 4px 0 0 #ff2d7a; }
+body:has(.reader-bar) .stop-speech { display: none; }

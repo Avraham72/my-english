@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { Lesson } from "../content/types";
 import { starsFor } from "../lib/progress";
 import { makeQuiz, type Question } from "../lib/quiz";
-import { isSpeaking, onSpeaking, speak, speakHe, stopSpeaking } from "../lib/speech";
+import { speak, speakHe } from "../lib/speech";
+import { ReaderBar, useReader } from "./Reader";
 import { SongView } from "./Songs";
 import { Stars, TopBar } from "./ui";
 
@@ -132,28 +133,24 @@ function Learn({ lesson, young, onBack, onQuiz }: { lesson: Lesson; young: boole
 
 function StoryReader({ lesson, onBack, onQuiz }: { lesson: Extract<Lesson, { kind: "story" }>; onBack: () => void; onQuiz: () => void }) {
   const [showHe, setShowHe] = useState(false);
-  const [reading, setReading] = useState(isSpeaking);
-  useEffect(() => onSpeaking(setReading), []);
-  const readAll = () => lesson.lines.forEach((l, i) => speak(l.en, { queue: i > 0 }));
+  const reader = useReader(lesson.lines.map((l) => l.en));
   return (
     <main className="screen">
       <TopBar title={lesson.title} onBack={onBack} />
       <div className="center big-pic small">{lesson.pic}</div>
       <div className="row">
-        {reading
-          ? <button className="btn ghost" onClick={stopSpeaking}>⏹ לעצור</button>
-          : <button className="btn ghost" onClick={readAll}>🔊 להקריא הכול</button>}
         <button className="btn ghost" onClick={() => setShowHe(!showHe)}>{showHe ? "להסתיר תרגום" : "תרגום לעברית"}</button>
       </div>
       <div className="card story">
-        {lesson.lines.map((l) => (
-          <button key={l.en} className="story-line" onClick={() => speak(l.en)}>
+        {lesson.lines.map((l, i) => (
+          <button key={l.en} className={`story-line ${reader.mode !== "idle" && reader.at === i ? "reading" : ""}`} onClick={() => reader.jump(i)}>
             <span dir="ltr">{l.en}</span>
             {showHe && <span className="muted">{l.he}</span>}
           </button>
         ))}
       </div>
-      <p className="muted center">לוחצים על משפט כדי לשמוע אותו</p>
+      <ReaderBar r={reader} total={lesson.lines.length} />
+      <p className="muted center">לוחצים על משפט כדי לשמוע אותו, ו-▶ ממשיך משם עד הסוף</p>
       <button className="btn wide" onClick={onQuiz}>לשאלות! 🎯</button>
     </main>
   );
