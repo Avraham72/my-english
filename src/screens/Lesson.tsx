@@ -58,6 +58,7 @@ function announce(q: Question, prev: Question | undefined, young: boolean) {
   const sayHe = young && (!prev || prev.instruction !== q.instruction);
   if (sayHe) speakHe(q.instruction);
   if (q.type === "choice" && q.audio) speak(q.audio, { queue: sayHe });
+  if (q.type === "order") speak(q.sentence, { queue: sayHe }); // the sentence to build, heard in English
 }
 
 // ---------- Learning before the quiz ----------
@@ -230,31 +231,79 @@ function Order({ q, done, onAnswer }:
   { q: Extract<Question, { type: "order" }>; done: boolean | null; onAnswer: (ok: boolean, say?: string) => void }) {
   // Chips are tracked by their index in the pool, so the same word twice still works.
   const [placed, setPlaced] = useState<number[]>([]);
+  // a word being dragged: where the finger is
+  const [drag, setDrag] = useState<{ i: number; x: number; y: number } | null>(null);
   const free = q.pool.map((_, i) => i).filter((i) => !placed.includes(i));
+  const locked = done !== null;
 
-  const place = (i: number) => {
-    if (done !== null) return;
-    const next = [...placed, i];
-    setPlaced(next);
-    if (next.length === q.pool.length) onAnswer(next.map((j) => q.pool[j]).join(" ") === q.sentence, q.sentence);
+  const remove = (i: number) => !locked && setPlaced(placed.filter((j) => j !== i));
+  /** Puts word i at position `at` of the sentence (taken out of where it was first). */
+  const putAt = (i: number, at: number) => {
+    if (locked) return;
+    const rest = placed.filter((j) => j !== i);
+    const from = placed.indexOf(i);
+    const pos = Math.max(0, Math.min(from >= 0 && from < at ? at - 1 : at, rest.length));
+    setPlaced([...rest.slice(0, pos), i, ...rest.slice(pos)]);
   };
+
+  // dragging with the finger or the mouse; a tap without moving = add / take out
+  const startDrag = (i: number) => (e: { clientX: number; clientY: number }) => {
+    if (locked) return;
+    const x0 = e.clientX, y0 = e.clientY;
+    let moved = false;
+    const move = (ev: PointerEvent) => {
+      if (!moved && Math.hypot(ev.clientX - x0, ev.clientY - y0) < 8) return;
+      moved = true;
+      setDrag({ i, x: ev.clientX, y: ev.clientY });
+    };
+    const up = (ev: PointerEvent) => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      setDrag(null);
+      if (!moved) return placed.includes(i) ? remove(i) : putAt(i, placed.length);
+      const el = document.elementFromPoint(ev.clientX, ev.clientY) as HTMLElement | null;
+      const slot = el?.closest<HTMLElement>("[data-slot]");
+      if (slot) {
+        const r = slot.getBoundingClientRect();
+        const at = Number(slot.dataset.slot) + (ev.clientX > r.left + r.width / 2 ? 1 : 0);
+        return putAt(i, at);
+      }
+      if (el?.closest(".answer-line")) return putAt(i, placed.length);
+      if (el?.closest(".chips")) remove(i);
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+  };
+
+  const check = () => onAnswer(placed.map((j) => q.pool[j]).join(" ") === q.sentence, q.sentence);
 
   return (
     <>
       <div className="center prompt">
         <div className="big-pic">{q.pic}</div>
         <div className="muted">{q.textHe}</div>
+        <button className="btn ghost listen" onClick={() => speak(q.sentence)}>🔊 לשמוע את המשפט באנגלית</button>
       </div>
       <div className={`card answer-line ${done === null ? "" : done ? "right" : "wrong"}`} dir="ltr">
-        {placed.length === 0 && <span className="muted">לוחצים על המילים לפי הסדר</span>}
-        {placed.map((i) => (
-          <button key={i} className="chip on" onClick={() => done === null && setPlaced(placed.filter((j) => j !== i))}>{q.pool[i]}</button>
+        {placed.length === 0 && <span className="muted" dir="rtl">לוחצים על המילים או גוררים אותן לכאן</span>}
+        {placed.map((i, n) => (
+          <span key={i} data-slot={n} className={`chip on placed ${drag?.i === i ? "dragging" : ""}`} onPointerDown={startDrag(i)}>
+            {q.pool[i]}
+            {!locked && (
+              <button className="chip-x" aria-label={`להוציא את ${q.pool[i]}`}
+                onPointerDown={(e) => e.stopPropagation()} onClick={() => remove(i)}>✕</button>
+            )}
+          </span>
         ))}
       </div>
       {done === false && <p className="center" dir="ltr"><b>{q.sentence}</b></p>}
       <div className="chips" dir="ltr">
-        {free.map((i) => <button key={i} className="chip" onClick={() => place(i)}>{q.pool[i]}</button>)}
+        {free.map((i) => (
+          <span key={i} className={`chip ${drag?.i === i ? "dragging" : ""}`} onPointerDown={startDrag(i)}>{q.pool[i]}</span>
+        ))}
       </div>
+      {!locked && placed.length === q.pool.length && <button className="btn wide" onClick={check}>בדיקה ✓</button>}
+      {drag && <span className="chip drag-ghost" style={{ left: drag.x, top: drag.y }}>{q.pool[drag.i]}</span>}
     </>
   );
 }

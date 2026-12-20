@@ -177,3 +177,13 @@ button:disabled { opacity: 0.45; cursor: default; }
   background: #e8453c; color: #fff; font-size: 1.15rem; font-weight: 900; box-shadow: 0 4px 0 #1d1442; }
 .found { color: #0a8a3a; font-weight: 800; margin: 0; }
 .vivid .found { color: #006b2c; }
+
+/* putting words in order: X on each word, dragging */
+.chip { touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; }
+.chip.placed { display: inline-flex; align-items: center; gap: 6px; padding-inline-end: 6px; }
+.chip-x { border: none; background: #0002; color: inherit; width: 24px; height: 24px; border-radius: 50%;
+  font-size: 0.8rem; font-weight: 900; line-height: 1; padding: 0; cursor: pointer; }
+.chip.dragging { opacity: 0.35; }
+.drag-ghost { position: fixed; z-index: 30; pointer-events: none; transform: translate(-50%, -60%) scale(1.1);
+  box-shadow: 0 8px 18px #0004; }
+.listen { margin-top: 6px; }

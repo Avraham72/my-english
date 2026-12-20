@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import type { SongLesson } from "../content/songs";
 import type { Progress } from "../lib/progress";
 import { findSong, pickWords } from "../lib/lyrics";
+import { translateLines } from "../lib/translate";
 import { formFromSong, isMine, newSongId, songFromForm, youtubeId } from "../lib/songs";
 import { isSpeaking, onSpeaking, speak, stopSpeaking } from "../lib/speech";
 import { Stars, TopBar } from "./ui";
@@ -39,10 +40,29 @@ export function SongEditor({ song, onSave, onDelete, onBack }:
   const [f, setF] = useState(() => (song ? formFromSong(song) : { id: newSongId(), title: "", youtube: "", lyrics: "", translation: "", words: "" }));
   const [find, setFind] = useState<{ state: "idle" | "busy" | "done" | "fail"; text?: string }>({ state: "idle" });
   const [error, setError] = useState("");
+  const [tr, setTr] = useState<{ busy: boolean; text?: string; fail?: boolean }>({ busy: false });
   const set = (k: keyof typeof f) => (e: { target: { value: string } }) => { setError(""); setF({ ...f, [k]: e.target.value }); };
   const badLink = f.youtube.trim() && !youtubeId(f.youtube);
 
   const wordsText = (lyrics: string) => pickWords(lyrics).map((w) => (w.he ? `${w.en} = ${w.he}` : w.en)).join("\n");
+
+  // automatic Hebrew: the lines, and the words to learn that have no translation yet
+  const translate = async (lyrics: string, words: string) => {
+    setTr({ busy: true, text: "⏳ מתרגם לעברית..." });
+    const he = await translateLines(lyrics.split(/\r?\n/), (d, all) => setTr({ busy: true, text: `⏳ מתרגם לעברית... ${d}/${all}` }));
+    if (!he) return setTr({ busy: false, fail: true, text: "התרגום האוטומטי לא הצליח (אין אינטרנט, או שנגמרה המכסה היומית החינמית). אפשר לנסות שוב מחר, או לכתוב לבד." });
+    const rows = words.split(/\r?\n/).filter((r) => r.trim());
+    const bareWords = rows.filter((r) => !r.includes("=")).map((r) => r.trim());
+    const wordHe = bareWords.length ? await translateLines(bareWords) : null;
+    let i = 0;
+    const newWords = rows.map((r) => {
+      if (r.includes("=")) return r;
+      const t = wordHe?.[i++];
+      return t ? `${r.trim()} = ${t}` : r;
+    }).join("\n");
+    setF((cur) => ({ ...cur, translation: he.join("\n"), words: newWords || cur.words }));
+    setTr({ busy: false, text: "✅ תורגם אוטומטית. זה תרגום של מכונה, ולכן כדאי לעבור עליו." });
+  };
 
   // a pasted link: find the song's name and lyrics on the internet
   const lookUp = async (link: string) => {
@@ -54,6 +74,7 @@ export function SongEditor({ song, onSave, onDelete, onBack }:
         ...cur, youtube: link, title: cur.title.trim() || r.song.title, lyrics: r.song.lyrics,
         words: cur.words.trim() || wordsText(r.song.lyrics),
       }));
+      if (!f.translation.trim()) void translate(r.song.lyrics, f.words.trim() || wordsText(r.song.lyrics));
       setFind({ state: "done", text: `✅ מצאתי את "${r.song.title}" והעליתי את המילים. בודקים ושומרים.` });
     } else {
       setF((cur) => ({ ...cur, title: cur.title.trim() || r.title || "" }));
@@ -103,9 +124,13 @@ export function SongEditor({ song, onSave, onDelete, onBack }:
         <span className="muted">המילים נשמרות רק בטלפון הזה.</span>
       </label>
       <label className="field">
-        <span>תרגום לעברית (לא חובה): שורה מול שורה</span>
+        <span>תרגום לעברית: שורה מול שורה</span>
         <textarea value={f.translation} onChange={set("translation")} rows={6} dir="rtl" placeholder={"נצנץ, נצנץ, כוכב קטן,\nכמה אני תוהה מה אתה!"} />
       </label>
+      {f.lyrics.trim() && (
+        <button className="btn ghost wide" disabled={tr.busy} onClick={() => translate(f.lyrics, f.words)}>🌐 לתרגם לעברית אוטומטית</button>
+      )}
+      {tr.text && <p className={tr.fail ? "field-error" : "found"}>{tr.text}</p>}
       <label className="field">
         <span>מילים ללמוד: מילה = תרגום, כל אחת בשורה</span>
         <textarea value={f.words} onChange={set("words")} rows={5} dir="auto" placeholder={"star = כוכב\nsky = שמיים"} />

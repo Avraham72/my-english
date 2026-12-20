@@ -3,7 +3,7 @@ import type { Level } from "./types";
 export const level8: Level = {
   id: "l8",
   title: "רמה 8 - אקדמי",
-  subtitle: "מילים אקדמיות, מילות קישור וקטעי קריאה מאתגרים",
+  subtitle: "אוצר מילים אקדמי, ביטויים לחיבור, דיון וקטעי קריאה כמו בבחינה",
   color: "#3b4cc0",
   lessons: [
     {
@@ -52,6 +52,76 @@ export const level8: Level = {
       ],
     },
     {
+      id: "academic-verbs", kind: "words", title: "פעלים אקדמיים", pic: "🧠",
+      words: [
+        { en: "assess", he: "להעריך, לאמוד", pic: "📏" },
+        { en: "interpret", he: "לפרש", pic: "🗣️" },
+        { en: "demonstrate", he: "להדגים, להוכיח", pic: "👨‍🏫" },
+        { en: "establish", he: "לבסס, לייסד", pic: "🏛️" },
+        { en: "emphasize", he: "להדגיש", pic: "🖍️" },
+        { en: "investigate", he: "לחקור", pic: "🕵️" },
+        { en: "propose", he: "להציע", pic: "💡" },
+        { en: "require", he: "לדרוש, להצריך", pic: "📋" },
+      ],
+    },
+    {
+      id: "academic-nouns", kind: "words", title: "מושגים", pic: "📘",
+      words: [
+        { en: "concept", he: "מושג, רעיון", pic: "💭" },
+        { en: "factor", he: "גורם", pic: "⚙️" },
+        { en: "assumption", he: "הנחה", pic: "🤔" },
+        { en: "perspective", he: "נקודת מבט", pic: "👓" },
+        { en: "phenomenon", he: "תופעה", pic: "🌈" },
+        { en: "outcome", he: "תוצאה", pic: "🏁" },
+        { en: "method", he: "שיטה", pic: "🛠️" },
+        { en: "argument", he: "טיעון", pic: "⚖️" },
+      ],
+    },
+    {
+      id: "academic-adjectives", kind: "words", title: "תארים אקדמיים", pic: "✨",
+      words: [
+        { en: "crucial", he: "חיוני, מכריע", pic: "🔑" },
+        { en: "inevitable", he: "בלתי נמנע", pic: "⏳" },
+        { en: "controversial", he: "שנוי במחלוקת", pic: "🔥" },
+        { en: "comprehensive", he: "מקיף", pic: "📚" },
+        { en: "ambiguous", he: "דו-משמעי", pic: "❓" },
+        { en: "relevant", he: "רלוונטי, נוגע לעניין", pic: "🎯" },
+        { en: "reliable", he: "אמין", pic: "🤝" },
+        { en: "obvious", he: "ברור מאליו", pic: "👀" },
+      ],
+    },
+    {
+      id: "academic-phrases", kind: "words", title: "ביטויים לחיבור", pic: "✍️",
+      words: [
+        { en: "In conclusion, the plan was a success.", he: "לסיכום, התוכנית הצליחה.", pic: "🏆" },
+        { en: "On the other hand, it costs a lot of money.", he: "מצד שני, זה עולה הרבה כסף.", pic: "💸" },
+        { en: "According to the study, sleep improves memory.", he: "לפי המחקר, שינה משפרת את הזיכרון.", pic: "😴" },
+        { en: "For instance, many birds fly south in winter.", he: "למשל, ציפורים רבות עפות דרומה בחורף.", pic: "🐦" },
+        { en: "As a result, the river became polluted.", he: "כתוצאה מכך, הנהר זוהם.", pic: "🏭" },
+        { en: "In my opinion, homework should be shorter.", he: "לדעתי, שיעורי הבית צריכים להיות קצרים יותר.", pic: "📝" },
+      ],
+    },
+    {
+      id: "debate", kind: "dialog", title: "דיון בכיתה", pic: "🎤",
+      lines: [
+        { q: "Do you agree that phones should be banned in schools?", qHe: "אתה מסכים שצריך לאסור טלפונים בבתי ספר?", a: "Partly. They distract students, but they can also be useful for research.", aHe: "חלקית. הם מסיחים את דעת התלמידים, אבל הם יכולים גם לעזור במחקר.", pic: "📱" },
+        { q: "What evidence supports your argument?", qHe: "איזו ראיה תומכת בטיעון שלך?", a: "Several studies show that test scores improved after the ban.", aHe: "כמה מחקרים מראים שהציונים במבחנים השתפרו אחרי האיסור.", pic: "📊" },
+        { q: "Could you give an example?", qHe: "אתה יכול לתת דוגמה?", a: "For instance, a school in London reported fewer arguments between students.", aHe: "למשל, בית ספר בלונדון דיווח על פחות ויכוחים בין תלמידים.", pic: "🏫" },
+        { q: "What is the main disadvantage of this idea?", qHe: "מה החיסרון העיקרי של הרעיון הזה?", a: "Parents cannot reach their children in an emergency.", aHe: "הורים לא יכולים להשיג את הילדים שלהם במקרה חירום.", pic: "🚨" },
+        { q: "So, what is your conclusion?", qHe: "אז מה המסקנה שלך?", a: "In conclusion, phones should be allowed only during breaks.", aHe: "לסיכום, צריך להתיר טלפונים רק בהפסקות.", pic: "✅" },
+      ],
+    },
+    {
+      id: "order-8b", kind: "order", title: "לסדר משפט 2", pic: "🧱",
+      sentences: [
+        { en: "The evidence suggests that the theory is correct", he: "הראיות מרמזות שהתאוריה נכונה", pic: "🧾" },
+        { en: "Many people disagree with this controversial decision", he: "הרבה אנשים לא מסכימים עם ההחלטה השנויה במחלוקת הזאת", pic: "🔥" },
+        { en: "It is crucial to assess the risks before starting", he: "חיוני להעריך את הסיכונים לפני שמתחילים", pic: "⚠️" },
+        { en: "According to the report the population is growing", he: "לפי הדוח, האוכלוסייה גדלה", pic: "👥" },
+        { en: "The researchers proposed a new method to measure pollution", he: "החוקרים הציעו שיטה חדשה למדוד זיהום", pic: "🔬" },
+      ],
+    },
+    {
       id: "story-bees", kind: "story", title: "How Bees Communicate", pic: "🐝",
       lines: [
         { en: "Honeybees have developed a remarkable way of sharing information.", he: "דבורי הדבש פיתחו דרך מדהימה לשתף מידע." },
@@ -83,6 +153,57 @@ export const level8: Level = {
         { q: "What was special about Gutenberg's press?", qHe: "מה היה מיוחד במכונה של גוטנברג?", options: ["It was made of wood", "It used movable metal type", "It printed in color", "It was very small"], answer: 1 },
         { q: "In the text, the word \"literacy\" most likely means:", qHe: "המילה literacy בקטע פירושה כנראה:", options: ["The price of books", "The number of libraries", "The ability to read and write", "The love of history"], answer: 2 },
         { q: "According to historians, the printing press helped bring about:", qHe: "לפי ההיסטוריונים, מכונת הדפוס עזרה להביא ל:", options: ["The end of the Roman Empire", "The invention of paper", "Cheaper food", "The scientific revolution"], answer: 3 },
+      ],
+    },
+    {
+      id: "story-placebo", kind: "story", title: "The Placebo Effect", pic: "💊",
+      lines: [
+        { en: "A placebo is a pill that contains no medicine at all, often just sugar.", he: "פלסבו הוא כדור שאין בו תרופה בכלל, ולרוב רק סוכר." },
+        { en: "Surprisingly, many patients who take a placebo report that they feel better.", he: "באופן מפתיע, הרבה מטופלים שלוקחים פלסבו מדווחים שהם מרגישים טוב יותר." },
+        { en: "This phenomenon is called the placebo effect, and it shows how powerful our expectations can be.", he: "התופעה הזאת נקראת אפקט הפלסבו, והיא מראה כמה חזקות הציפיות שלנו." },
+        { en: "For this reason, when scientists test a new drug, they compare it with a placebo.", he: "מסיבה זו, כשמדענים בודקים תרופה חדשה, הם משווים אותה לפלסבו." },
+        { en: "Neither the patients nor the doctors know who received the real medicine.", he: "לא המטופלים ולא הרופאים יודעים מי קיבל את התרופה האמיתית." },
+        { en: "Only if the drug works significantly better than the placebo is it considered effective.", he: "רק אם התרופה עובדת הרבה יותר טוב מהפלסבו, היא נחשבת יעילה." },
+      ],
+      questions: [
+        { q: "What is a placebo?", qHe: "מה זה פלסבו?", options: ["A pill without real medicine", "A very strong drug", "A kind of doctor", "A medical test"], answer: 0 },
+        { q: "What does the placebo effect show?", qHe: "מה מראה אפקט הפלסבו?", options: ["That sugar is healthy", "That expectations can affect how we feel", "That doctors make mistakes", "That medicine is expensive"], answer: 1 },
+        { q: "Why do scientists compare a new drug with a placebo?", qHe: "למה מדענים משווים תרופה חדשה לפלסבו?", options: ["To save money", "To make the patients happy", "To check that the drug really works", "To finish the test faster"], answer: 2 },
+        { q: "In the text, the word \"effective\" most likely means:", qHe: "המילה effective בקטע פירושה כנראה:", options: ["Cheap", "Dangerous", "Sweet", "Successful in producing a result"], answer: 3 },
+      ],
+    },
+    {
+      id: "story-sleep", kind: "story", title: "Sleep and Memory", pic: "😴",
+      lines: [
+        { en: "For a long time, sleep was considered a passive state in which the brain simply rests.", he: "במשך הרבה זמן, שינה נחשבה למצב סביל שבו המוח פשוט נח." },
+        { en: "However, modern research has demonstrated that the brain is remarkably active during the night.", he: "אבל מחקר מודרני הראה שהמוח פעיל מאוד בלילה." },
+        { en: "While we sleep, the brain sorts the information we gathered during the day.", he: "בזמן שאנחנו ישנים, המוח ממיין את המידע שאספנו במשך היום." },
+        { en: "Important memories are strengthened, whereas unnecessary details are gradually forgotten.", he: "זיכרונות חשובים מתחזקים, ואילו פרטים מיותרים נשכחים בהדרגה." },
+        { en: "In one experiment, students who slept after studying remembered far more than those who stayed awake.", he: "בניסוי אחד, תלמידים שישנו אחרי הלמידה זכרו הרבה יותר מאלה שנשארו ערים." },
+        { en: "Therefore, staying up all night before an exam may actually harm your results.", he: "לכן, להישאר ער כל הלילה לפני מבחן עלול דווקא לפגוע בתוצאות שלך." },
+      ],
+      questions: [
+        { q: "What did people believe about sleep in the past?", qHe: "מה אנשים חשבו על שינה בעבר?", options: ["That the brain only rests", "That it causes bad dreams", "That it is dangerous", "That children need less of it"], answer: 0 },
+        { q: "What happens to unnecessary details during sleep?", qHe: "מה קורה לפרטים מיותרים בזמן השינה?", options: ["They become stronger", "They are gradually forgotten", "They turn into dreams", "They are written down"], answer: 1 },
+        { q: "What does the experiment suggest?", qHe: "מה הניסוי מראה?", options: ["Studying at night is best", "Students should not study", "Sleeping after studying helps memory", "Exams should be shorter"], answer: 2 },
+        { q: "What is the writer's advice?", qHe: "מה העצה של הכותב?", options: ["Drink coffee before an exam", "Study only in the morning", "Sleep less to have more time", "Don't stay awake all night before an exam"], answer: 3 },
+      ],
+    },
+    {
+      id: "story-plastic", kind: "story", title: "Plastic in the Ocean", pic: "🌊",
+      lines: [
+        { en: "Every year, millions of tons of plastic end up in the world's oceans.", he: "בכל שנה, מיליוני טונות של פלסטיק מגיעים לאוקיינוסים של העולם." },
+        { en: "Unlike paper or wood, plastic does not decompose; instead, it breaks into tiny pieces called microplastics.", he: "בניגוד לנייר או לעץ, פלסטיק לא מתפרק; במקום זה, הוא נשבר לחתיכות זעירות שנקראות מיקרופלסטיק." },
+        { en: "Fish and seabirds often mistake these pieces for food.", he: "דגים ועופות ים מתבלבלים לעיתים קרובות וחושבים שהחתיכות האלה הן אוכל." },
+        { en: "Consequently, microplastics enter the food chain and may eventually reach our own plates.", he: "כתוצאה מכך, המיקרופלסטיק נכנס לשרשרת המזון ועלול להגיע בסוף גם לצלחת שלנו." },
+        { en: "Some countries have responded by banning single-use plastic bags.", he: "כמה מדינות הגיבו בכך שאסרו על שקיות פלסטיק חד-פעמיות." },
+        { en: "Experts agree, however, that the most effective solution is to reduce how much plastic we use in the first place.", he: "אבל המומחים מסכימים שהפתרון היעיל ביותר הוא להפחית מראש את כמות הפלסטיק שאנחנו משתמשים בה." },
+      ],
+      questions: [
+        { q: "What happens to plastic in the ocean?", qHe: "מה קורה לפלסטיק באוקיינוס?", options: ["It breaks into tiny pieces", "It disappears completely", "It turns into sand", "It sinks and becomes rock"], answer: 0 },
+        { q: "Why do fish eat microplastics?", qHe: "למה דגים אוכלים מיקרופלסטיק?", options: ["Because it tastes good", "Because they think it is food", "Because they are very hungry", "Because people feed them"], answer: 1 },
+        { q: "The word \"consequently\" in the text means:", qHe: "המילה consequently בקטע פירושה:", options: ["Although", "Before that", "As a result", "For example"], answer: 2 },
+        { q: "According to experts, what is the best solution?", qHe: "לפי המומחים, מה הפתרון הטוב ביותר?", options: ["Cleaning the beaches once a year", "Banning fishing", "Building new factories", "Using less plastic"], answer: 3 },
       ],
     },
   ],
