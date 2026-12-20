@@ -1,0 +1,95 @@
+/* Vivid colors - on by default (the class "vivid" on <html>, set in main.tsx; ?calm turns them off). */
+.vivid {
+  --ink: #1d1442;
+  --muted: #5b4f80;
+  --accent: #ff4d00;
+  --right: #00c853;
+  --wrong: #ff1744;
+  background: #ffe14d;
+}
+.vivid body {
+  background:
+    radial-gradient(circle at 15% 10%, #ff7ac8 0 120px, transparent 121px),
+    radial-gradient(circle at 90% 30%, #4dd2ff 0 90px, transparent 91px),
+    radial-gradient(circle at 10% 85%, #7cf06a 0 110px, transparent 111px),
+    linear-gradient(170deg, #ffe14d 0%, #ffb02e 55%, #ff7a3d 100%);
+  background-attachment: fixed;
+  min-height: 100dvh;
+}
+
+/* cards: white with a thick dark outline and a solid shadow, like stickers */
+.vivid .card {
+  border: 4px solid var(--ink);
+  box-shadow: 0 6px 0 var(--ink);
+  border-radius: 24px;
+}
+.vivid .card:active:not(:disabled) { box-shadow: 0 2px 0 var(--ink); transform: translateY(4px); }
+
+.vivid .logo {
+  color: #fff;
+  -webkit-text-stroke: 3px var(--ink);
+  paint-order: stroke fill;
+  text-shadow: 0 5px 0 var(--ink);
+  font-size: 2.7rem;
+}
+.vivid .hero p { font-weight: 800; color: var(--ink); }
+
+/* levels: a full color card per level, white text */
+.vivid .level { background: var(--c); color: #fff; }
+.vivid .level .level-title { color: #fff !important; font-size: 1.35rem; text-shadow: 0 2px 0 #0003; }
+.vivid .level .muted { color: #ffffffe6; font-weight: 600; }
+.vivid .level .stars-line {
+  align-self: flex-start; background: #fff; color: var(--ink); border-radius: 99px; padding: 2px 12px;
+}
+.vivid .level:disabled { opacity: 1; filter: grayscale(0.85) brightness(1.05); }
+
+/* lesson tiles: each in its own bright color */
+.vivid .grid > .tile:nth-child(4n + 1) { background: #ff5ab8; }
+.vivid .grid > .tile:nth-child(4n + 2) { background: #3dc8ff; }
+.vivid .grid > .tile:nth-child(4n + 3) { background: #7be35c; }
+.vivid .grid > .tile:nth-child(4n + 4) { background: #b07bff; }
+.vivid .tile .tile-title { color: #fff; text-shadow: 0 2px 0 #0004; }
+.vivid .tile .tile-stars { color: #fff36b; text-shadow: 0 1px 0 #0005; }
+.vivid .tile:disabled { opacity: 1; filter: grayscale(0.9); }
+.vivid .tile.add { background: #fff; border-style: dashed; }
+.vivid .tile.add .tile-title { color: var(--ink); text-shadow: none; }
+.vivid .profile-wrap .tile { background: #fff; }
+.vivid .profile-wrap:nth-child(4n + 1) .tile { background: #ff5ab8; }
+.vivid .profile-wrap:nth-child(4n + 2) .tile { background: #3dc8ff; }
+.vivid .profile-wrap:nth-child(4n + 3) .tile { background: #7be35c; }
+.vivid .profile-wrap:nth-child(4n + 4) .tile { background: #b07bff; }
+
+/* quiz answers stay white so the pictures read clearly; right/wrong in strong colors */
+.vivid .grid > .option, .vivid .list > .option { background: #fff; }
+.vivid .option.right, .vivid .answer-line.right { background: var(--right); border-color: var(--ink); color: #fff; }
+.vivid .option.wrong, .vivid .answer-line.wrong { background: var(--wrong); border-color: var(--ink); color: #fff; }
+.vivid .option.right .option-label, .vivid .option.wrong .option-label { color: #fff; }
+
+.vivid .word { color: #ff2d7a; }
+.vivid .big-card { background: #fff; }
+
+.vivid .btn {
+  background: #ff2d7a; border: 4px solid var(--ink); box-shadow: 0 6px 0 var(--ink); text-shadow: 0 2px 0 #0003;
+}
+.vivid .btn.ghost { background: #fff; color: var(--ink); text-shadow: none; }
+.vivid .btn.round { background: #00b2ff; }
+.vivid .btn:disabled { filter: grayscale(0.7); }
+
+.vivid .back, .vivid .who, .vivid .mini {
+  background: #fff; border: 3px solid var(--ink); box-shadow: 0 4px 0 var(--ink);
+}
+.vivid .topbar h1 { color: var(--ink); font-weight: 900; }
+.vivid .total { background: #fff; border: 3px solid var(--ink); border-radius: 99px; padding: 4px 12px; }
+
+.vivid .progress { background: #ffffff99; border: 3px solid var(--ink); height: 16px; }
+.vivid .progress div { background: linear-gradient(90deg, #ff2d7a, #00b2ff); }
+.vivid .instruction { color: var(--ink); font-weight: 900; }
+.vivid .muted { color: var(--muted); }
+
+.vivid .chip { border: 3px solid var(--ink); box-shadow: 0 4px 0 var(--ink); }
+.vivid .chip.on { background: #fff36b; }
+.vivid .bubble.q { background: #c9f0ff; }
+.vivid .bubble.a { background: #ffd6ea; }
+.vivid .choice.on { background: #fff36b; border-color: var(--ink); }
+.vivid .avatar.on { border-color: var(--ink); background: #fff36b; }
+.vivid .result-stars { color: #fff; text-shadow: 0 3px 0 var(--ink); }

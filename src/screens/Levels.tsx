@@ -24,7 +24,7 @@ export function HomeScreen({ profile, progress, onOpen, onSwitch }:
         const open = levelOpen(i, progress, profile);
         const max = level.lessons.length * 3;
         return (
-          <button key={level.id} className="card level" style={{ borderColor: level.color }}
+          <button key={level.id} className="card level" style={{ borderColor: level.color, ["--c" as string]: level.color }}
             disabled={!open} onClick={() => onOpen(i)}>
             <div className="level-title" style={{ color: level.color }}>{open ? "" : "🔒 "}{level.title}</div>
             <div className="muted">{level.subtitle}</div>

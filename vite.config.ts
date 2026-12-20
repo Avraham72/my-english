@@ -19,8 +19,8 @@ export default defineConfig({
         dir: "rtl",
         display: "standalone",
         orientation: "portrait",
-        background_color: "#fff8ec",
-        theme_color: "#ff8a3d",
+        background_color: "#ffe14d",
+        theme_color: "#ffb02e",
         start_url: ".",
         icons: [
           { src: "icon-192.png", sizes: "192x192", type: "image/png" },

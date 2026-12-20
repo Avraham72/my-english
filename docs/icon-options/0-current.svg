@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#ff8a3d"/>
+  <circle cx="256" cy="230" r="150" fill="#fff8ec"/>
+  <text x="256" y="292" font-family="Arial Rounded MT Bold, Arial, sans-serif" font-size="170" font-weight="bold" text-anchor="middle" fill="#ff8a3d">ABC</text>
+  <text x="256" y="460" font-family="Arial, sans-serif" font-size="64" font-weight="bold" text-anchor="middle" fill="#ffffff">My English</text>
+</svg>
