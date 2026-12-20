@@ -112,3 +112,4 @@
 .vivid .word-chip { background: #fff; }
 .vivid .field textarea, .vivid .field input { border: 3px solid var(--ink); }
 .vivid .btn.next { background: #00c853; }
+.vivid .video-dock { background: linear-gradient(#ffd23fee, #ffc23aee); border-radius: 0 0 18px 18px; }

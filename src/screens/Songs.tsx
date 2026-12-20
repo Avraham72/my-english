@@ -164,10 +164,10 @@ export function SongView({ song, onBack, onQuiz, canQuiz }:
       <TopBar title={song.title} onBack={onBack} />
       {vid ? (
         playing ? (
-          <div className="video">
+          <div className="video-dock"><div className="video">
             <iframe src={`https://www.youtube-nocookie.com/embed/${vid}?autoplay=1&playsinline=1&rel=0`} title={song.title}
               allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen />
-          </div>
+          </div></div>
         ) : (
           <button className="card video-cover" onClick={() => setPlaying(true)}>
             <span className="big-pic small">▶️</span>

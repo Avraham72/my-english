@@ -187,3 +187,7 @@ button:disabled { opacity: 0.45; cursor: default; }
 .drag-ghost { position: fixed; z-index: 30; pointer-events: none; transform: translate(-50%, -60%) scale(1.1);
   box-shadow: 0 8px 18px #0004; }
 .listen { margin-top: 6px; }
+
+/* the song video stays at the top while the lyrics scroll under it */
+.video-dock { position: sticky; top: var(--appbar-h, 0px); z-index: 4; margin: -4px -16px 0; padding: 4px 16px 8px;
+  background: var(--bg); }

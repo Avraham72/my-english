@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { isSpeaking, onSpeaking, onSpeechStatus, speak, speechStatus, stopSpeaking } from "../lib/speech";
 
 const isAndroid = /android/i.test(navigator.userAgent);
@@ -49,8 +49,19 @@ export function AppBar({ profile, active, onHome, onSongs, onProfile }: {
   profile: { name: string; avatar: string }; active: "home" | "songs";
   onHome: () => void; onSongs: () => void; onProfile: () => void;
 }) {
+  // its height, for what stays pinned under it (the song video)
+  const ref = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const set = () => document.documentElement.style.setProperty("--appbar-h", `${el.offsetHeight}px`);
+    set();
+    const ro = new ResizeObserver(set);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   return (
-    <nav className="appbar">
+    <nav className="appbar" ref={ref}>
       <div className="appbar-inner">
         <button className={`appbar-btn ${active === "home" ? "on" : ""}`} onClick={onHome}>🏠<span>בית</span></button>
         <button className={`appbar-btn ${active === "songs" ? "on" : ""}`} onClick={onSongs}>🎵<span>שירים</span></button>
