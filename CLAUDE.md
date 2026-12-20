@@ -12,4 +12,4 @@ My English: an English-learning app for the owner's kids. The owner speaks Hebre
 - The level plan: `docs/PLAN.md` (keep it in step with the code).
 - Commands: `npm run dev` (http://localhost:5173), `npm run build` (type check + build into `dist/`), `npm run icons`
   (PNG icons from `public/icon.svg`).
-- Commit and push only when the owner asks. Repo: github.com/Avraham72/my-english (private).
+- Commit and push only when the owner asks. Repo: github.com/Avraham72/my-english (public, served on GitHub Pages: https://avraham72.github.io/my-english/).
