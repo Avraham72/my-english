@@ -3,7 +3,7 @@
 /** A word or a short sentence: English, Hebrew, a picture (emoji), and optionally what to say instead of `en`. */
 export type Word = { en: string; he: string; pic: string; say?: string };
 
-/** A letter: shown as "Aa", its name as the voice should say it ("ay", "bee"...), and an example word. */
+/** A letter: shown as "Aa", what the voice says for it ("the letter A"), and an example word. */
 export type Letter = { upper: string; name: string; word: Word; notFirst?: boolean };
 
 /** A question and its answer in a conversation. */
