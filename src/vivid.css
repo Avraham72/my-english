@@ -93,3 +93,8 @@
 .vivid .choice.on { background: #fff36b; border-color: var(--ink); }
 .vivid .avatar.on { border-color: var(--ink); background: #fff36b; }
 .vivid .result-stars { color: #fff; text-shadow: 0 3px 0 var(--ink); }
+.vivid .level-tab { border-color: var(--ink); box-shadow: 0 3px 0 var(--ink); }
+.vivid .level-tab:not(.on) { color: var(--ink); }
+.vivid .level-tab.on { background: var(--c); color: #fff; text-shadow: 0 1px 0 #0005; }
+.vivid .level-tab:disabled { opacity: 1; filter: grayscale(1); }
+.vivid .notice { border: 4px solid var(--ink); box-shadow: 0 6px 0 var(--ink); }

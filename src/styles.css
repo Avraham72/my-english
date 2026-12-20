@@ -122,3 +122,17 @@ button:disabled { opacity: 0.45; cursor: default; }
 .chip { border: 3px solid #f0e3cf; background: #fff; border-radius: 14px; padding: 10px 16px; font-size: 1.25rem;
   font-weight: 800; box-shadow: 0 3px 0 #f0e3cf; }
 .chip.on { border-color: var(--accent); }
+
+/* level switcher on a level screen */
+.level-tabs { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
+.level-tab { width: 42px; height: 42px; border-radius: 50%; border: 3px solid var(--c); background: #fff;
+  font-weight: 900; font-size: 1.1rem; color: var(--c); }
+.level-tab.on { background: var(--c); color: #fff; }
+.level-tab:disabled { opacity: 0.5; font-size: 0.9rem; }
+
+/* the "no sound" notice */
+.notice { position: fixed; inset-inline: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 10;
+  max-width: 496px; margin: 0 auto; background: #fff; border: 3px solid var(--wrong); border-radius: 20px;
+  padding: 12px 14px; box-shadow: 0 8px 24px #0003; font-size: 0.95rem; }
+.notice ul { margin: 6px 0 10px; padding-inline-start: 18px; display: flex; flex-direction: column; gap: 4px; }
+.notice .btn { padding: 8px 14px; font-size: 1rem; }

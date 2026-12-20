@@ -3,7 +3,7 @@ import type { Level } from "./types";
 export const level3: Level = {
   id: "l3",
   title: "רמה 3 - משפטים קצרים",
-  subtitle: "I like, I have, This is",
+  subtitle: "משפטים ראשונים: I like, I have, This is",
   color: "#8a5cff",
   lessons: [
     {

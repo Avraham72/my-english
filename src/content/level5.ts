@@ -3,7 +3,7 @@ import type { Level } from "./types";
 export const level5: Level = {
   id: "l5",
   title: "רמה 5 - שיחות קטנות",
-  subtitle: "מה עונים? היכרות, חנות, מסעדה, בית ספר",
+  subtitle: "היכרות, בחנות, במסעדה ובבית הספר",
   color: "#ffb300",
   lessons: [
     {
@@ -40,9 +40,9 @@ export const level5: Level = {
     {
       id: "school", kind: "dialog", title: "בבית הספר", pic: "🏫",
       lines: [
-        { q: "What's your favorite subject?", qHe: "מה המקצוע האהוב עליך?", a: "I love math.", aHe: "אני אוהב חשבון.", pic: "➗" },
+        { q: "What's your favorite subject?", qHe: "מה המקצוע האהוב עליך?", a: "I love math.", aHe: "אני אוהב מתמטיקה.", pic: "➗" },
         { q: "Do you have homework?", qHe: "יש לך שיעורי בית?", a: "Yes, I have English homework.", aHe: "כן, יש לי שיעורי בית באנגלית.", pic: "📝" },
-        { q: "Can I borrow a pencil?", qHe: "אפשר לשאול עיפרון?", a: "Sure, here you go.", aHe: "בטח, הנה.", pic: "✏️" },
+        { q: "Can I borrow a pencil?", qHe: "אפשר לשאול ממך עיפרון?", a: "Sure, here you go.", aHe: "בטח, הנה.", pic: "✏️" },
         { q: "What time does school start?", qHe: "באיזו שעה מתחיל בית הספר?", a: "It starts at eight o'clock.", aHe: "הוא מתחיל בשמונה.", pic: "🕗" },
         { q: "Who is your teacher?", qHe: "מי המורה שלך?", a: "My teacher is Mrs. Cohen.", aHe: "המורה שלי היא גברת כהן.", pic: "👩‍🏫" },
       ],

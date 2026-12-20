@@ -3,7 +3,7 @@ import type { Level } from "./types";
 export const level4: Level = {
   id: "l4",
   title: "רמה 4 - פעלים ופעולות",
-  subtitle: "מה עושים? I can, הסדר של היום",
+  subtitle: "פעלים, מה אני יודע/ת לעשות, וסדר היום",
   color: "#2fbf71",
   lessons: [
     {
@@ -24,7 +24,7 @@ export const level4: Level = {
       words: [
         { en: "I can swim.", he: "אני יודע/ת לשחות.", pic: "🏊" },
         { en: "I can't fly.", he: "אני לא יכול/ה לעוף.", pic: "🕊️" },
-        { en: "Can you jump?", he: "אתה יכול לקפוץ?", pic: "🦘" },
+        { en: "Can you jump?", he: "את/ה יכול/ה לקפוץ?", pic: "🦘" },
         { en: "She can read.", he: "היא יודעת לקרוא.", pic: "📖" },
         { en: "He can run fast.", he: "הוא יכול לרוץ מהר.", pic: "🏃" },
         { en: "We can play together.", he: "אנחנו יכולים לשחק ביחד.", pic: "🤝" },

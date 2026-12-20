@@ -29,12 +29,12 @@ export default function LessonScreen({ lesson, young, onBack, onDone }: Props) {
   return (
     <main className="screen center">
       <div className="big-pic">{stars === 3 ? "🏆" : stars > 0 ? "🎉" : "💪"}</div>
-      <h2>{stars === 3 ? "מושלם!" : stars > 0 ? "יפה מאוד!" : "כמעט! עוד ניסיון"}</h2>
-      <p>{correct} מתוך {quiz.length} נכונות</p>
+      <h2>{stars === 3 ? "מושלם!" : stars > 0 ? "יפה מאוד!" : "כמעט! נסו שוב"}</h2>
+      <p>{correct} תשובות נכונות מתוך {quiz.length}</p>
       <div className="result-stars"><Stars n={stars} /></div>
       <div className="row">
         <button className="btn ghost" onClick={() => setPhase("learn")}>ללמוד שוב</button>
-        <button className="btn ghost" onClick={startQuiz}>חידון שוב</button>
+        <button className="btn ghost" onClick={startQuiz}>עוד חידון</button>
       </div>
       <button className="btn wide" onClick={onBack}>חזרה לשיעורים</button>
     </main>
@@ -93,7 +93,7 @@ function Learn({ lesson, young, onBack, onQuiz }: { lesson: Lesson; young: boole
   const cards = cardsOf(lesson);
   const c = cards[i];
   const last = i === cards.length - 1;
-  const hint = "לוחצים על התמונה כדי לשמוע";
+  const hint = "לוחצים על הכרטיס כדי לשמוע";
   return (
     <main className="screen">
       <TopBar title={lesson.title} onBack={onBack} />
@@ -125,7 +125,7 @@ function StoryReader({ lesson, onBack, onQuiz }: { lesson: Extract<Lesson, { kin
       <div className="center big-pic small">{lesson.pic}</div>
       <div className="row">
         <button className="btn ghost" onClick={readAll}>🔊 להקריא הכול</button>
-        <button className="btn ghost" onClick={() => setShowHe(!showHe)}>{showHe ? "להסתיר תרגום" : "תרגום 🇮🇱"}</button>
+        <button className="btn ghost" onClick={() => setShowHe(!showHe)}>{showHe ? "להסתיר תרגום" : "תרגום לעברית"}</button>
       </div>
       <div className="card story">
         {lesson.lines.map((l) => (

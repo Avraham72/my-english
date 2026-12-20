@@ -21,7 +21,7 @@ export function ProfilesScreen({ profiles, onPick, onAdd, onDelete }:
             </button>
             {manage && (
               <button className="delete" aria-label={`למחוק את ${p.name}`}
-                onClick={() => confirm(`למחוק את ${p.name} ואת כל הכוכבים שלו?`) && onDelete(p)}>🗑️</button>
+                onClick={() => confirm(`למחוק את ${p.name}? כל הכוכבים יימחקו.`) && onDelete(p)}>🗑️</button>
             )}
           </div>
         ))}
@@ -71,7 +71,7 @@ export function NewProfileScreen({ onSave, onBack }: { onSave: (p: Profile) => v
         </button>
         <button className={`card choice ${young === false ? "on" : ""}`} onClick={() => setYoung(false)}>
           <b>🦅 גדול/ה - כבר קורא/ת</b>
-          <span className="muted">בוחרים רמת התחלה. כל הרמות שלפניה פתוחות.</span>
+          <span className="muted">בוחרים רמת התחלה. היא וכל הרמות שלפניה פתוחות.</span>
         </button>
       </div>
 

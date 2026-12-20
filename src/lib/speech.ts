@@ -1,18 +1,27 @@
 // Speaking with the phone's own voices (free, no internet once the voice is on the phone).
 // On iPhone speech only starts from a tap - so call these from a click handler (or right after one).
+//
+// Android Chrome traps:
+// - speechSynthesis.cancel() right before speak() drops the new speech: so cancel only when something is
+//   speaking, and speak a moment later.
+// - it can be left "paused": resume() before speaking.
+// - voices may report their language as "en_US": compare with "_" turned into "-".
+// If speech never starts (no speech engine / voice on the phone, or it's muted), the app shows a notice.
 
 const ok = typeof window !== "undefined" && "speechSynthesis" in window;
 let en: SpeechSynthesisVoice | null = null;
 let he: SpeechSynthesisVoice | null = null;
 
+const langOf = (v: SpeechSynthesisVoice) => v.lang.replace("_", "-").toLowerCase();
+
 function pickVoices() {
   const voices = speechSynthesis.getVoices();
   en =
-    voices.find((v) => v.lang === "en-US" && /samantha|google us|female/i.test(v.name)) ??
-    voices.find((v) => v.lang === "en-US") ??
-    voices.find((v) => v.lang.startsWith("en")) ??
+    voices.find((v) => langOf(v) === "en-us" && /samantha|google us|female/i.test(v.name)) ??
+    voices.find((v) => langOf(v) === "en-us") ??
+    voices.find((v) => langOf(v).startsWith("en")) ??
     null;
-  he = voices.find((v) => v.lang.startsWith("he") || v.lang.startsWith("iw")) ?? null;
+  he = voices.find((v) => langOf(v).startsWith("he") || langOf(v).startsWith("iw")) ?? null;
 }
 
 if (ok) {
@@ -22,16 +31,44 @@ if (ok) {
 
 export const canSpeak = ok;
 
+// ---- whether speech works on this phone: "unknown" until something is spoken ----
+export type SpeechStatus = "unknown" | "ok" | "silent";
+let status: SpeechStatus = ok ? "unknown" : "silent";
+let heard = false;
+const listeners = new Set<(s: SpeechStatus) => void>();
+function report(s: SpeechStatus) {
+  if (s === status) return;
+  status = s;
+  listeners.forEach((fn) => fn(s));
+}
+export const speechStatus = () => status;
+export function onSpeechStatus(fn: (s: SpeechStatus) => void) {
+  listeners.add(fn);
+  return () => void listeners.delete(fn);
+}
+
 type Opts = { slow?: boolean; queue?: boolean };
+let watchdog: ReturnType<typeof setTimeout> | undefined;
 
 function say(text: string, lang: string, voice: SpeechSynthesisVoice | null, rate: number, queue?: boolean) {
-  if (!ok) return;
-  if (!queue) speechSynthesis.cancel();
+  if (!ok) return report("silent");
   const u = new SpeechSynthesisUtterance(text);
   u.lang = lang;
   if (voice) u.voice = voice;
   u.rate = rate;
-  speechSynthesis.speak(u);
+  u.onstart = () => { heard = true; clearTimeout(watchdog); report("ok"); };
+  u.onerror = (e) => {
+    if (e.error !== "interrupted" && e.error !== "canceled") report("silent");
+  };
+  const go = () => { speechSynthesis.resume(); speechSynthesis.speak(u); };
+  if (!queue && (speechSynthesis.speaking || speechSynthesis.pending)) {
+    speechSynthesis.cancel();
+    setTimeout(go, 80);
+  } else go();
+  if (!heard) {
+    clearTimeout(watchdog);
+    watchdog = setTimeout(() => { if (!heard) report("silent"); }, 3000);
+  }
 }
 
 /** English. `queue` = after what is speaking now instead of cutting it. */

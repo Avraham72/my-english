@@ -9,7 +9,7 @@ export const level6: Level = {
     {
       id: "story-max", kind: "story", title: "Max the Dog", pic: "🐕",
       lines: [
-        { en: "Max is a small brown dog.", he: "מקס הוא כלב חום וקטן." },
+        { en: "Max is a small brown dog.", he: "מקס הוא כלב קטן וחום." },
         { en: "He lives with the Levi family in Haifa.", he: "הוא גר עם משפחת לוי בחיפה." },
         { en: "Every morning, Max wakes up early and barks at the birds.", he: "כל בוקר מקס מתעורר מוקדם ונובח על הציפורים." },
         { en: "Noa, the youngest daughter, takes him for a walk in the park.", he: "נועה, הבת הצעירה, לוקחת אותו לטיול בפארק." },
@@ -43,12 +43,12 @@ export const level6: Level = {
     {
       id: "story-new-student", kind: "story", title: "The New Student", pic: "🎒",
       lines: [
-        { en: "It was the first day of school.", he: "זה היה היום הראשון של הלימודים." },
+        { en: "It was the first day of school.", he: "זה היה היום הראשון של שנת הלימודים." },
         { en: "A new girl named Lily stood at the classroom door.", he: "ילדה חדשה בשם לילי עמדה ליד דלת הכיתה." },
         { en: "She was from Canada and didn't speak Hebrew yet.", he: "היא הייתה מקנדה ועוד לא דיברה עברית." },
         { en: "Nobody talked to her during the break.", he: "אף אחד לא דיבר איתה בהפסקה." },
         { en: "Then Ben walked over and said, \"Hi! Do you want to play with us?\"", he: "ואז בן ניגש ואמר: \"היי! את רוצה לשחק איתנו?\"" },
-        { en: "Lily smiled, and soon they became best friends.", he: "לילי חייכה, ומהר מאוד הם נהיו חברים הכי טובים." },
+        { en: "Lily smiled, and soon they became best friends.", he: "לילי חייכה, ותוך זמן קצר הם הפכו לחברים הכי טובים." },
         { en: "Ben helped her learn Hebrew, and she helped him with English.", he: "בן עזר לה ללמוד עברית, והיא עזרה לו באנגלית." },
       ],
       questions: [
@@ -67,7 +67,7 @@ export const level6: Level = {
         { en: "\"No,\" said Mom, \"but why don't you call it?\"", he: "\"לא,\" אמרה אמא, \"אבל למה שלא תתקשר אליו?\"" },
         { en: "Daniel called his phone from Mom's phone.", he: "דניאל התקשר לטלפון שלו מהטלפון של אמא." },
         { en: "They heard it ringing... inside the fridge!", he: "הם שמעו אותו מצלצל... בתוך המקרר!" },
-        { en: "Daniel had put it there when he took out the milk. Everyone laughed.", he: "דניאל שם אותו שם כשהוציא את החלב. כולם צחקו." },
+        { en: "Daniel had put it there when he took out the milk. Everyone laughed.", he: "דניאל השאיר אותו שם כשהוציא את החלב. כולם צחקו." },
       ],
       questions: [
         { q: "Where did Daniel look first?", qHe: "איפה דניאל חיפש קודם?", options: ["Under his bed", "In the car", "In the garden", "At school"], answer: 0 },

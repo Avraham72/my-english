@@ -37,12 +37,25 @@ export function HomeScreen({ profile, progress, onOpen, onSwitch }:
   );
 }
 
-export function LevelScreen({ levelIndex, profile, progress, onBack, onOpen }:
-  { levelIndex: number; profile: Profile; progress: Progress; onBack: () => void; onOpen: (l: Lesson) => void }) {
+export function LevelScreen({ levelIndex, profile, progress, onBack, onOpen, onLevel }:
+  { levelIndex: number; profile: Profile; progress: Progress; onBack: () => void; onOpen: (l: Lesson) => void;
+    onLevel: (i: number) => void }) {
   const level: Level = LEVELS[levelIndex];
   return (
     <main className="screen">
       <TopBar title={level.title} onBack={onBack} />
+      {/* switching between levels without going back: the open ones can be tapped */}
+      <div className="level-tabs" aria-label="רמות">
+        {LEVELS.map((l, i) => {
+          const open = levelOpen(i, progress, profile);
+          return (
+            <button key={l.id} className={`level-tab ${i === levelIndex ? "on" : ""}`} disabled={!open}
+              style={{ ["--c" as string]: l.color }} onClick={() => onLevel(i)} aria-label={l.title}>
+              {open ? i : "🔒"}
+            </button>
+          );
+        })}
+      </div>
       <div className="grid">
         {level.lessons.map((lesson, i) => {
           const open = lessonOpen(levelIndex, i, progress, profile);
