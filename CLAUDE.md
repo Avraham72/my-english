@@ -6,7 +6,7 @@ My English: an English-learning app for the owner's kids. The owner speaks Hebre
   Installed on iPhone via Safari → Add to Home Screen; Android via Chrome → Install app.
 - UI is Hebrew RTL; every English word/sentence is wrapped in `dir="ltr"`. Colors: `src/styles.css` + the vivid theme
   `src/vivid.css` on top (on by default, `?calm` = the old soft colors). Icon proposals in `docs/icon-options/`.
-- Content: `src/content/level0.ts`..`level6.ts` (types in `types.ts`: letters / words / order / dialog / story lessons, each ≥4 items;
+- Content: `src/content/level0.ts`..`level9.ts` (types in `types.ts`: letters / words / order / dialog / story lessons, each ≥4 items;
   dev-mode checks in `levels.ts`). Quiz questions are made in `src/lib/quiz.ts`; screens in `src/screens/`.
 - Songs: built-in public-domain songs only in `src/content/songs.ts` (never put copyrighted lyrics in the repo - it is
   public); the family adds songs on the phone (`src/lib/songs.ts`, localStorage). A song is a lesson of kind "song".

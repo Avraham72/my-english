@@ -46,6 +46,7 @@
 | 6 | קריאה | Max the Dog, A Day at the Beach, The New Student, The Lost Phone |
 | 7 | מתקדמים | זמן עבר, פעלים מורכבים (give up, find out...), השוואות, לסדר משפט, לתכנן ביחד, The Science Fair |
 | 8 | אקדמי | מילים אקדמיות, מילות קישור (however, therefore...), מדע וחברה, פעלים אקדמיים, מושגים, תארים אקדמיים, ביטויים לחיבור, דיון בכיתה, לסדר משפט 1-2, וחמישה קטעי קריאה: How Bees Communicate, The Printing Press, The Placebo Effect, Sleep and Memory, Plastic in the Ocean |
+| 9 | מומחים (הכי קשה) | אוצר מילים נדיר 1-3 (ubiquitous, corroborate, resilient...), ניבים וביטויים (tip of the iceberg...), דקדוק מתקדם (Not only did..., Had I known...), ראיון קבלה לאוניברסיטה, לסדר משפט מורכב, וארבעה טקסטים ארוכים, כל אחד עם 10 משפטים ו-6 שאלות (רעיון מרכזי, הסקה, מילה מתוך הקשר, עמדת הכותב): The Paradox of Choice, Machines and the Future of Work, The Antikythera Mechanism, Why We Believe What We Want to Believe |
 
 **מגבלות:**
 - ההקראה משתמשת בקול של הטלפון, ולכן היא לא מלמדת צלילים בודדים של אותיות (פונטיקה), אלא את שם האות ומילה לדוגמה.

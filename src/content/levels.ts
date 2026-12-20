@@ -7,11 +7,12 @@ import { level5 } from "./level5";
 import { level6 } from "./level6";
 import { level7 } from "./level7";
 import { level8 } from "./level8";
+import { level9 } from "./level9";
 import type { Lesson, Level } from "./types";
 
 export type * from "./types";
 
-export const LEVELS: Level[] = [level0, level1, level2, level3, level4, level5, level6, level7, level8];
+export const LEVELS: Level[] = [level0, level1, level2, level3, level4, level5, level6, level7, level8, level9];
 
 /** How many quiz questions a lesson has (its stars come from them). */
 export function itemCount(lesson: Lesson): number {
