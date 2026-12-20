@@ -1,29 +1,53 @@
 import { useState, type ReactNode } from "react";
+import { LEVELS } from "./content/levels";
+import type { SongLesson } from "./content/songs";
 import type { Lesson } from "./content/types";
 import { loadCurrentId, loadProfiles, saveCurrentId, saveProfiles, type Profile } from "./lib/profiles";
 import { deleteProgress, loadProgress, saveStars, type Progress } from "./lib/progress";
+import { allSongs, loadMySongs, saveMySongs } from "./lib/songs";
 import { speakHe } from "./lib/speech";
 import LessonScreen from "./screens/Lesson";
 import { HomeScreen, LevelScreen } from "./screens/Levels";
 import { NewProfileScreen, ProfilesScreen } from "./screens/Profiles";
-import { SpeechNotice } from "./screens/ui";
+import { SongEditor, SongsScreen } from "./screens/Songs";
+import { AppBar, SpeechNotice } from "./screens/ui";
 
 type Screen =
   | { name: "profiles" }
   | { name: "new-profile" }
   | { name: "home" }
   | { name: "level"; level: number }
-  | { name: "lesson"; level: number; lesson: Lesson };
+  | { name: "lesson"; level: number; lesson: Lesson }
+  | { name: "songs" }
+  | { name: "song"; song: SongLesson }
+  | { name: "song-edit"; song?: SongLesson };
+
+/** The lesson after this one: the next in its level, else the first of the next level. */
+function nextLesson(level: number, lessonId: string): { level: number; lesson: Lesson } | null {
+  const i = LEVELS[level].lessons.findIndex((l) => l.id === lessonId);
+  if (i + 1 < LEVELS[level].lessons.length) return { level, lesson: LEVELS[level].lessons[i + 1] };
+  for (let n = level + 1; n < LEVELS.length; n++) if (LEVELS[n].lessons.length) return { level: n, lesson: LEVELS[n].lessons[0] };
+  return null;
+}
 
 export default function App() {
   const [profiles, setProfiles] = useState<Profile[]>(loadProfiles);
   const [profile, setProfile] = useState<Profile | null>(() => profiles.find((p) => p.id === loadCurrentId()) ?? null);
   const [progress, setProgress] = useState<Progress>(() => (profile ? loadProgress(profile.id) : {}));
+  const [mySongs, setMySongs] = useState<SongLesson[]>(loadMySongs);
   const [screen, setScreen] = useState<Screen>(() =>
     profile ? { name: "home" } : profiles.length ? { name: "profiles" } : { name: "new-profile" });
+  const songs = allSongs(mySongs);
 
   const pick = (p: Profile, then: Screen = { name: "home" }) => {
     setProfile(p); saveCurrentId(p.id); setProgress(loadProgress(p.id)); setScreen(then);
+  };
+  const openLesson = (level: number, lesson: Lesson) => {
+    if (profile?.young && lesson.kind !== "story") speakHe("לוחצים על הכרטיס כדי לשמוע");
+    setScreen({ name: "lesson", level, lesson });
+  };
+  const stars = (lessonId: string) => (n: number) => {
+    if (profile) setProgress((p) => saveStars(profile.id, p, lessonId, n));
   };
 
   let view: ReactNode;
@@ -43,18 +67,50 @@ export default function App() {
     view = <LevelScreen levelIndex={screen.level} progress={progress}
       onBack={() => setScreen({ name: "home" })}
       onLevel={(level) => setScreen({ name: "level", level })}
-      onOpen={(lesson) => {
-        if (profile.young && lesson.kind !== "story") speakHe("לוחצים על הכרטיס כדי לשמוע");
-        setScreen({ name: "lesson", level: screen.level, lesson });
-      }} />;
-  else if (screen.name === "lesson")
-    view = <LessonScreen lesson={screen.lesson} young={profile.young}
+      onOpen={(lesson) => openLesson(screen.level, lesson)} />;
+  else if (screen.name === "lesson") {
+    const next = nextLesson(screen.level, screen.lesson.id);
+    view = <LessonScreen key={screen.lesson.id} lesson={screen.lesson} young={profile.young}
       onBack={() => setScreen({ name: "level", level: screen.level })}
-      onDone={(stars) => setProgress((p) => saveStars(profile.id, p, screen.lesson.id, stars))} />;
-  else
-    view = <HomeScreen profile={profile} progress={progress}
-      onOpen={(level) => setScreen({ name: "level", level })}
-      onSwitch={() => setScreen({ name: "profiles" })} />;
+      onDone={stars(screen.lesson.id)}
+      next={next ? { title: next.lesson.title, go: () => openLesson(next.level, next.lesson) } : undefined} />;
+  } else if (screen.name === "songs")
+    view = <SongsScreen songs={songs} progress={progress}
+      onOpen={(song) => setScreen({ name: "song", song })}
+      onAdd={() => setScreen({ name: "song-edit" })}
+      onEdit={(song) => setScreen({ name: "song-edit", song })} />;
+  else if (screen.name === "song") {
+    const i = songs.findIndex((s) => s.id === screen.song.id);
+    const next = songs[i + 1];
+    view = <LessonScreen key={screen.song.id} lesson={screen.song} young={profile.young} backLabel="חזרה לשירים"
+      onBack={() => setScreen({ name: "songs" })}
+      onDone={stars(screen.song.id)}
+      next={next ? { title: next.title, go: () => setScreen({ name: "song", song: next }) } : undefined} />;
+  } else if (screen.name === "song-edit") {
+    const editing = screen.song;
+    view = <SongEditor song={editing} onBack={() => setScreen({ name: "songs" })}
+      onSave={(s) => {
+        const list = editing ? mySongs.map((x) => (x.id === s.id ? s : x)) : [s, ...mySongs];
+        setMySongs(list); saveMySongs(list); setScreen({ name: "song", song: s });
+      }}
+      onDelete={editing ? () => {
+        const list = mySongs.filter((x) => x.id !== editing.id);
+        setMySongs(list); saveMySongs(list); setScreen({ name: "songs" });
+      } : undefined} />;
+  } else
+    view = <HomeScreen progress={progress} onOpen={(level) => setScreen({ name: "level", level })} />;
 
-  return <>{view}<SpeechNotice /></>;
+  // the fixed top bar: on every screen once a child is chosen
+  const inApp = profile && screen.name !== "profiles" && screen.name !== "new-profile";
+  const section = screen.name.startsWith("song") ? "songs" : "home";
+  return (
+    <>
+      {inApp && <AppBar profile={profile} active={section}
+        onHome={() => setScreen({ name: "home" })}
+        onSongs={() => setScreen({ name: "songs" })}
+        onProfile={() => setScreen({ name: "profiles" })} />}
+      {view}
+      <SpeechNotice />
+    </>
+  );
 }

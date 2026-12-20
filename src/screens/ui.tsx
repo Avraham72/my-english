@@ -43,3 +43,21 @@ export function TopBar({ title, onBack, end }: { title: string; onBack?: () => v
 }
 
 export const Stars = ({ n }: { n: number }) => <>{"⭐".repeat(n)}{"☆".repeat(3 - n)}</>;
+
+/** The fixed bar at the top of every screen: home, songs, and the child (tap to switch child). */
+export function AppBar({ profile, active, onHome, onSongs, onProfile }: {
+  profile: { name: string; avatar: string }; active: "home" | "songs";
+  onHome: () => void; onSongs: () => void; onProfile: () => void;
+}) {
+  return (
+    <nav className="appbar">
+      <div className="appbar-inner">
+        <button className={`appbar-btn ${active === "home" ? "on" : ""}`} onClick={onHome}>🏠<span>בית</span></button>
+        <button className={`appbar-btn ${active === "songs" ? "on" : ""}`} onClick={onSongs}>🎵<span>שירים</span></button>
+        <button className="appbar-btn who-btn" onClick={onProfile} aria-label="החלפת ילד">
+          <span className="who-avatar">{profile.avatar}</span><span>{profile.name}</span><span className="muted">⇄</span>
+        </button>
+      </div>
+    </nav>
+  );
+}

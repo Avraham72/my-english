@@ -138,3 +138,35 @@ button:disabled { opacity: 0.45; cursor: default; }
 .notice .btn { padding: 8px 14px; font-size: 1rem; }
 
 .family { font-weight: 800; font-size: 1.1rem; color: var(--muted); margin-top: 2px; }
+
+/* ---------- the fixed top bar ---------- */
+.appbar { position: sticky; top: 0; z-index: 5; padding-top: env(safe-area-inset-top); background: var(--bg); }
+.appbar-inner { max-width: 520px; margin: 0 auto; display: flex; gap: 8px; padding: 8px 16px; align-items: center; }
+.appbar-btn { display: flex; align-items: center; gap: 6px; border: none; background: #fff; border-radius: 999px;
+  padding: 6px 14px; font-weight: 800; font-size: 1rem; box-shadow: 0 2px 0 #f0e3cf; }
+.appbar-btn.on { background: var(--accent); color: #fff; }
+.who-btn { margin-inline-start: auto; }
+.appbar + .screen { padding-top: 10px; }
+.total-line { margin-top: 6px; }
+.total-line .total { display: inline-block; }
+
+/* answers with a picture: the Hebrew meaning under it */
+.option { flex-direction: column; gap: 4px; }
+.option-sub { font-size: 1rem; font-weight: 700; color: var(--muted); }
+.option.right .option-sub, .option.wrong .option-sub { color: inherit; }
+.btn.next { display: flex; justify-content: center; align-items: center; gap: 8px; flex-wrap: wrap; }
+.next-title { font-weight: 700; opacity: 0.9; }
+
+/* ---------- songs ---------- */
+.video { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 18px; overflow: hidden; background: #000; }
+.video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.video-cover { display: flex; flex-direction: column; align-items: center; gap: 4px; font-weight: 800; }
+.link-btn { display: block; text-align: center; text-decoration: none; }
+.section-title { margin: 6px 0 0; font-size: 1.2rem; }
+.word-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.word-chip { display: flex; flex-direction: column; align-items: center; padding: 8px 12px; font-size: 1.05rem; }
+.word-chip span { font-size: 0.9rem; font-weight: 600; color: var(--muted); }
+.field textarea { font: inherit; font-size: 1.05rem; padding: 10px 12px; border-radius: 14px; border: 3px solid #f0e3cf;
+  background: #fff; resize: vertical; }
+.field textarea:focus { outline: none; border-color: var(--accent); }
+.field-error { color: var(--wrong); font-weight: 700; }

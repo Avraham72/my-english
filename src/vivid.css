@@ -100,3 +100,15 @@
 .vivid .notice { border: 4px solid var(--ink); box-shadow: 0 6px 0 var(--ink); }
 .vivid .family { display: inline-block; background: #fff; color: var(--ink); border: 3px solid var(--ink);
   border-radius: 99px; padding: 2px 14px; margin-top: 6px; box-shadow: 0 3px 0 var(--ink); }
+.vivid .appbar { background: transparent; }
+.vivid .appbar-inner { background: #ffffffcc; border-bottom: 3px solid var(--ink); border-radius: 0 0 20px 20px;
+  backdrop-filter: blur(6px); }
+.vivid .appbar-btn { border: 3px solid var(--ink); box-shadow: 0 3px 0 var(--ink); }
+.vivid .appbar-btn.on { background: #ff2d7a; color: #fff; }
+.vivid .option-sub { color: var(--ink); }
+.vivid .option.right .option-sub, .vivid .option.wrong .option-sub { color: #fff; }
+.vivid .video { border: 4px solid var(--ink); box-shadow: 0 6px 0 var(--ink); }
+.vivid .section-title { color: var(--ink); font-weight: 900; }
+.vivid .word-chip { background: #fff; }
+.vivid .field textarea, .vivid .field input { border: 3px solid var(--ink); }
+.vivid .btn.next { background: #00c853; }

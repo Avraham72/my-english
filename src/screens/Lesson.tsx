@@ -3,11 +3,17 @@ import type { Lesson } from "../content/types";
 import { starsFor } from "../lib/progress";
 import { makeQuiz, type Question } from "../lib/quiz";
 import { speak, speakHe } from "../lib/speech";
+import { SongView } from "./Songs";
 import { Stars, TopBar } from "./ui";
 
-type Props = { lesson: Lesson; young: boolean; onBack: () => void; onDone: (stars: number) => void };
+type Props = {
+  lesson: Lesson; young: boolean; onBack: () => void; onDone: (stars: number) => void;
+  /** the next exercise (the next lesson, or the next song), if there is one */
+  next?: { title: string; go: () => void };
+  backLabel?: string;
+};
 
-export default function LessonScreen({ lesson, young, onBack, onDone }: Props) {
+export default function LessonScreen({ lesson, young, onBack, onDone, next, backLabel = "חזרה לשיעורים" }: Props) {
   const [phase, setPhase] = useState<"learn" | "quiz" | "result">("learn");
   const [quiz, setQuiz] = useState<Question[]>([]);
   const [correct, setCorrect] = useState(0);
@@ -15,6 +21,7 @@ export default function LessonScreen({ lesson, young, onBack, onDone }: Props) {
 
   const startQuiz = () => {
     const qs = makeQuiz(lesson, young);
+    if (qs.length === 0) return;
     setQuiz(qs); setCorrect(0); setRound((r) => r + 1); setPhase("quiz");
     announce(qs[0], undefined, young);
   };
@@ -30,13 +37,18 @@ export default function LessonScreen({ lesson, young, onBack, onDone }: Props) {
     <main className="screen center">
       <div className="big-pic">{stars === 3 ? "🏆" : stars > 0 ? "🎉" : "💪"}</div>
       <h2>{stars === 3 ? "מושלם!" : stars > 0 ? "יפה מאוד!" : "כמעט! נסו שוב"}</h2>
-      <p>{correct} תשובות נכונות מתוך {quiz.length}</p>
+      <p>{correct === 1 ? "תשובה נכונה אחת" : `${correct} תשובות נכונות`} מתוך {quiz.length}</p>
       <div className="result-stars"><Stars n={stars} /></div>
+      {next && (
+        <button className="btn wide next" onClick={next.go}>
+          לשלב הבא ← <span className="next-title" dir="auto">{next.title}</span>
+        </button>
+      )}
       <div className="row">
-        <button className="btn ghost" onClick={() => setPhase("learn")}>ללמוד שוב</button>
-        <button className="btn ghost" onClick={startQuiz}>עוד חידון</button>
+        <button className="btn ghost" onClick={() => setPhase("learn")}>📖 ללמוד שוב</button>
+        <button className="btn ghost" onClick={startQuiz}>🔁 תרגול חוזר</button>
       </div>
-      <button className="btn wide" onClick={onBack}>חזרה לשיעורים</button>
+      <button className="btn ghost wide" onClick={onBack}>{backLabel}</button>
     </main>
   );
 }
@@ -68,6 +80,7 @@ function Learn({ lesson, young, onBack, onQuiz }: { lesson: Lesson; young: boole
   const [i, setI] = useState(0);
 
   if (lesson.kind === "story") return <StoryReader lesson={lesson} onBack={onBack} onQuiz={onQuiz} />;
+  if (lesson.kind === "song") return <SongView song={lesson} onBack={onBack} onQuiz={onQuiz} canQuiz={makeQuiz(lesson, young).length > 0} />;
   if (lesson.kind === "dialog") {
     const l = lesson.lines[i];
     const last = i === lesson.lines.length - 1;
@@ -198,7 +211,9 @@ function Choice({ q, done, onAnswer }:
           return (
             <button key={i} className={`card option ${q.textOptions ? "text" : ""} ${state}`}
               onClick={() => { if (done !== null) return; setPicked(i); onAnswer(i === q.answer, q.after); }}>
-              {o.pic ? <span className="tile-pic">{o.pic}</span> : <span className="option-label" dir="ltr">{o.label}</span>}
+              {o.pic
+                ? <><span className="tile-pic">{o.pic}</span>{o.sub && <span className="option-sub">{o.sub}</span>}</>
+                : <span className="option-label" dir={q.ltrOptions === false ? "rtl" : "ltr"}>{o.label}</span>}
             </button>
           );
         })}

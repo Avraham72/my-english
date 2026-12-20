@@ -12,6 +12,9 @@ export type DialogLine = { q: string; qHe: string; a: string; aHe: string; pic: 
 /** A comprehension question on a story: exactly 4 options, `answer` = the index of the right one. */
 export type StoryQuestion = { q: string; qHe: string; options: [string, string, string, string]; answer: number };
 
+/** A line of a song, with an optional Hebrew translation. */
+export type SongLine = { en: string; he?: string };
+
 type Base = { id: string; title: string; pic: string };
 
 export type Lesson =
@@ -19,6 +22,7 @@ export type Lesson =
   | (Base & { kind: "words"; words: Word[] })
   | (Base & { kind: "order"; sentences: Word[] })
   | (Base & { kind: "dialog"; lines: DialogLine[] })
-  | (Base & { kind: "story"; lines: { en: string; he: string }[]; questions: StoryQuestion[] });
+  | (Base & { kind: "story"; lines: { en: string; he: string }[]; questions: StoryQuestion[] })
+  | (Base & { kind: "song"; youtube?: string; lines: SongLine[]; words: { en: string; he: string }[] });
 
 export type Level = { id: string; title: string; subtitle: string; color: string; lessons: Lesson[] };

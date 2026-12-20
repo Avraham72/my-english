@@ -21,6 +21,7 @@ export function itemCount(lesson: Lesson): number {
     case "order": return lesson.sentences.length;
     case "dialog": return lesson.lines.length;
     case "story": return lesson.questions.length;
+    case "song": return lesson.lines.length;
   }
 }
 

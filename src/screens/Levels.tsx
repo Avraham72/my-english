@@ -1,27 +1,18 @@
 import { LEVELS, type Lesson, type Level } from "../content/levels";
-import type { Profile } from "../lib/profiles";
 import { levelStars, type Progress } from "../lib/progress";
 import { canSpeak } from "../lib/speech";
 import { Stars, TopBar } from "./ui";
 
 // Every level and lesson is open: the child picks what to play (stars still show how far they got).
 
-export function HomeScreen({ profile, progress, onOpen, onSwitch }:
-  { profile: Profile; progress: Progress; onOpen: (i: number) => void; onSwitch: () => void }) {
+export function HomeScreen({ progress, onOpen }: { progress: Progress; onOpen: (i: number) => void }) {
   const total = LEVELS.reduce((s, l) => s + levelStars(l, progress), 0);
   return (
     <main className="screen">
-      <div className="topbar">
-        <button className="who" onClick={onSwitch} aria-label="החלפת ילד">
-          <span className="who-avatar">{profile.avatar}</span>
-          <span>{profile.name}</span>
-          <span className="muted">⇄</span>
-        </button>
-        <div className="topbar-end total">⭐ {total}</div>
-      </div>
       <header className="hero small">
         <div className="logo" dir="ltr">My English</div>
         <div className="family">משפחת הקטונים</div>
+        <div className="total-line"><span className="total">⭐ {total} כוכבים</span></div>
       </header>
       {LEVELS.map((level, i) => (
         <button key={level.id} className="card level" style={{ borderColor: level.color, ["--c" as string]: level.color }}
