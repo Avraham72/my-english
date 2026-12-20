@@ -1,8 +1,8 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { Lesson } from "../content/types";
 import { starsFor } from "../lib/progress";
 import { makeQuiz, type Question } from "../lib/quiz";
-import { speak, speakHe } from "../lib/speech";
+import { isSpeaking, onSpeaking, speak, speakHe, stopSpeaking } from "../lib/speech";
 import { SongView } from "./Songs";
 import { Stars, TopBar } from "./ui";
 
@@ -131,13 +131,17 @@ function Learn({ lesson, young, onBack, onQuiz }: { lesson: Lesson; young: boole
 
 function StoryReader({ lesson, onBack, onQuiz }: { lesson: Extract<Lesson, { kind: "story" }>; onBack: () => void; onQuiz: () => void }) {
   const [showHe, setShowHe] = useState(false);
+  const [reading, setReading] = useState(isSpeaking);
+  useEffect(() => onSpeaking(setReading), []);
   const readAll = () => lesson.lines.forEach((l, i) => speak(l.en, { queue: i > 0 }));
   return (
     <main className="screen">
       <TopBar title={lesson.title} onBack={onBack} />
       <div className="center big-pic small">{lesson.pic}</div>
       <div className="row">
-        <button className="btn ghost" onClick={readAll}>🔊 להקריא הכול</button>
+        {reading
+          ? <button className="btn ghost" onClick={stopSpeaking}>⏹ לעצור</button>
+          : <button className="btn ghost" onClick={readAll}>🔊 להקריא הכול</button>}
         <button className="btn ghost" onClick={() => setShowHe(!showHe)}>{showHe ? "להסתיר תרגום" : "תרגום לעברית"}</button>
       </div>
       <div className="card story">

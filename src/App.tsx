@@ -10,7 +10,7 @@ import LessonScreen from "./screens/Lesson";
 import { HomeScreen, LevelScreen } from "./screens/Levels";
 import { NewProfileScreen, ProfilesScreen } from "./screens/Profiles";
 import { SongEditor, SongsScreen } from "./screens/Songs";
-import { AppBar, SpeechNotice } from "./screens/ui";
+import { AppBar, SpeechNotice, StopSpeech } from "./screens/ui";
 
 type Screen =
   | { name: "profiles" }
@@ -110,6 +110,7 @@ export default function App() {
         onSongs={() => setScreen({ name: "songs" })}
         onProfile={() => setScreen({ name: "profiles" })} />}
       {view}
+      <StopSpeech />
       <SpeechNotice />
     </>
   );

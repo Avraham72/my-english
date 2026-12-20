@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { onSpeechStatus, speak, speechStatus } from "../lib/speech";
+import { isSpeaking, onSpeaking, onSpeechStatus, speak, speechStatus, stopSpeaking } from "../lib/speech";
 
 const isAndroid = /android/i.test(navigator.userAgent);
 const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
@@ -60,4 +60,12 @@ export function AppBar({ profile, active, onHome, onSongs, onProfile }: {
       </div>
     </nav>
   );
+}
+
+/** A stop button that shows while something is being read, on every screen. */
+export function StopSpeech() {
+  const [on, setOn] = useState(isSpeaking);
+  useEffect(() => onSpeaking(setOn), []);
+  if (!on) return null;
+  return <button className="stop-speech" onClick={stopSpeaking} aria-label="לעצור את ההקראה">⏹<span>עצירה</span></button>;
 }

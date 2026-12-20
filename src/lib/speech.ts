@@ -65,6 +65,7 @@ function say(text: string, lang: string, voice: SpeechSynthesisVoice | null, rat
     speechSynthesis.cancel();
     setTimeout(go, 80);
   } else go();
+  watchSpeaking();
   if (!heard) {
     clearTimeout(watchdog);
     watchdog = setTimeout(() => { if (!heard) report("silent"); }, 3000);
@@ -80,4 +81,38 @@ export function speak(text: string, opts: Opts = {}) {
 export function speakHe(text: string, opts: Opts = {}) {
   if (!ok || !he) return;
   say(text, "he-IL", he, 1, opts.queue);
+}
+
+// ---- whether something is being spoken now, for the stop button (onend is unreliable on Android: so also poll) ----
+let active = false;
+const activeListeners = new Set<(on: boolean) => void>();
+let poll: ReturnType<typeof setInterval> | undefined;
+function setActive(on: boolean) {
+  if (on === active) return;
+  active = on;
+  activeListeners.forEach((fn) => fn(on));
+}
+export const isSpeaking = () => active;
+export function onSpeaking(fn: (on: boolean) => void) {
+  activeListeners.add(fn);
+  return () => void activeListeners.delete(fn);
+}
+function watchSpeaking() {
+  setActive(true);
+  clearInterval(poll);
+  const since = Date.now();
+  poll = setInterval(() => {
+    // a moment of grace: speak() starts 80 ms late after a cancel
+    if (Date.now() - since > 400 && !speechSynthesis.speaking && !speechSynthesis.pending) {
+      clearInterval(poll);
+      setActive(false);
+    }
+  }, 250);
+}
+
+/** Stops whatever is being read, in the middle. */
+export function stopSpeaking() {
+  if (ok) speechSynthesis.cancel();
+  clearInterval(poll);
+  setActive(false);
 }
