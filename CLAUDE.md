@@ -14,6 +14,11 @@ My English: an English-learning app for the owner's kids. The owner speaks Hebre
   Speech recognition is unreliable in an iOS home-screen PWA - optional only, never blocks progress.
 - Profiles (`src/lib/profiles.ts`: name, avatar, young, startLevel) and stars per profile (`src/lib/progress.ts`), localStorage
   only. Kids' names never go into the repo (it is public). Unlock rules in `progress.ts` and `docs/PLAN.md`.
+- Later, if the owner asks: move profiles and stars to Supabase (a parent account that sees every child's progress from
+  his own phone and is the only one who can delete a child; kids sign in with name + 4-digit code and may create a
+  profile but not delete; stars kept locally and synced). Use a new free project in a separate Supabase organization
+  from his dating-app project (an extra project in a Pro org costs ~$10/month). Notes in `docs/PLAN.md` ("בהמשך").
+  Until then everything stays on the phone (decided 20/12/2026).
 - The level plan: `docs/PLAN.md` (keep it in step with the code).
 - Commands: `npm run dev` (http://localhost:5174 via .claude/launch.json), `npm run build` (type check + build into `dist/`), `npm run icons`
   (PNG icons from `public/icon.svg`).
