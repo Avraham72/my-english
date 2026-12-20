@@ -1,3 +1,5 @@
+import type { Secret } from "./auth";
+
 // A profile per child, kept on this phone only (localStorage). Each has its own stars.
 
 export type Profile = {
@@ -8,6 +10,8 @@ export type Profile = {
   young: boolean;
   /** Levels below this one are open from the start (an older child doesn't go through the letters). */
   startLevel: number;
+  /** The child's 4-digit code (hashed, src/lib/auth.ts). Profiles from before the codes have none until the parent sets one. */
+  pin?: Secret;
 };
 
 const LIST = "my-english-profiles";

@@ -1,25 +1,79 @@
 # CLAUDE.md
 
-My English: an English-learning app for the owner's kids. The owner speaks Hebrew (often voice-typed): answer in Hebrew.
+My English: the Katun family's English-learning app for the owner's kids (a 6-year-old starting from zero and a
+12-year-old). The owner speaks Hebrew (often voice-typed and garbled): answer in Hebrew. `README.md` (Hebrew) describes
+the app for the family; `docs/PLAN.md` (Hebrew) is the full plan: lesson kinds, the levels table, songs, later ideas.
 
-- Vite + React + TypeScript, a PWA (`vite-plugin-pwa`), fully offline, no server, no AI, free.
-  Installed on iPhone via Safari → Add to Home Screen; Android via Chrome → Install app.
-- UI is Hebrew RTL; every English word/sentence is wrapped in `dir="ltr"`. Colors: `src/styles.css` + the vivid theme
-  `src/vivid.css` on top (on by default, `?calm` = the old soft colors). Icon proposals in `docs/icon-options/`.
-- Content: `src/content/level0.ts`..`level9.ts` (types in `types.ts`: letters / words / order / dialog / story lessons, each ≥4 items;
-  dev-mode checks in `levels.ts`). Quiz questions are made in `src/lib/quiz.ts`; screens in `src/screens/`.
-- Songs: built-in public-domain songs only in `src/content/songs.ts` (never put copyrighted lyrics in the repo - it is
-  public); the family adds songs on the phone (`src/lib/songs.ts`, localStorage). A song is a lesson of kind "song".
-- Speech: the phone's own voice (`src/lib/speech.ts`, speechSynthesis en-US). iPhone only speaks after a tap.
-  Speech recognition is unreliable in an iOS home-screen PWA - optional only, never blocks progress.
-- Profiles (`src/lib/profiles.ts`: name, avatar, young, startLevel) and stars per profile (`src/lib/progress.ts`), localStorage
-  only. Kids' names never go into the repo (it is public). Unlock rules in `progress.ts` and `docs/PLAN.md`.
-- Later, if the owner asks: move profiles and stars to Supabase (a parent account that sees every child's progress from
-  his own phone and is the only one who can delete a child; kids sign in with name + 4-digit code and may create a
-  profile but not delete; stars kept locally and synced). Use a new free project in a separate Supabase organization
-  from his dating-app project (an extra project in a Pro org costs ~$10/month). Notes in `docs/PLAN.md` ("בהמשך").
-  Until then everything stays on the phone (decided 20/12/2026).
-- The level plan: `docs/PLAN.md` (keep it in step with the code).
-- Commands: `npm run dev` (http://localhost:5174 via .claude/launch.json), `npm run build` (type check + build into `dist/`), `npm run icons`
-  (PNG icons from `public/icon.svg`).
-- Commit and push only when the owner asks. Repo: github.com/Avraham72/my-english (public, served on GitHub Pages: https://avraham72.github.io/my-english/).
+## Basics
+- Vite 7 + React 19 + TypeScript, a PWA (`vite-plugin-pwa`, autoUpdate). No server of our own, no AI, free.
+  The lessons work offline; only songs use the internet (the YouTube video, finding lyrics, translation).
+- Hosting: GitHub Pages from the **public** repo github.com/Avraham72/my-english → https://avraham72.github.io/my-english/.
+  Every push to `main` deploys by itself (`.github/workflows/pages.yml`, ~1-2 min). Check a deploy with
+  `gh run watch`, then grep the live `assets/index-*.js` for a new string.
+- Installed on iPhone via Safari → Share → Add to Home Screen; Android via Chrome → ⋮ → Install app. After an update the
+  phone needs the app closed and reopened (sometimes twice). The home-screen icon only changes by reinstalling.
+- An Android APK is planned (wrap the same app with Capacitor) - not started.
+
+## Commands
+- `npm run dev` → http://localhost:5174 (`.claude/launch.json` "my-english"; if the preview tool can't find it, run
+  `npx vite --port 5174 --strictPort` in the background).
+- `npm run build` = type check (`tsc --noEmit`) + build into `dist/`. There are no tests: check in the browser at phone
+  size (375x812).
+- `npm run icons` = the PNG icons from `public/icon.svg` (`scripts/make-icons.mjs`: rounded 192/512, a full-square
+  `apple-touch-icon`, a maskable one at 80%).
+- Windows: write files without a BOM (Node / the Write tool); `git commit -F <file>` for messages; some files are CRLF,
+  so Node string replaces may miss - use the Edit tool or normalize `\r\n` first. Never pass backticks inside
+  `node -e "..."` (bash eats them): put the script in a file with a quoted heredoc.
+
+## Code map
+- `src/App.tsx` - the screens state machine (profiles, new-profile, home, level, lesson, songs, song, song-edit), the
+  "next step" after a quiz (`nextLesson`: next lesson, else the next level's first), and the fixed top bar.
+- `src/content/` - all the learning content:
+  - `types.ts` - lesson kinds: `letters`, `words` (also sentences), `order`, `dialog`, `story`, `song`.
+  - `level0.ts`..`level9.ts` - the 10 levels (0 letters ... 8 academic, 9 experts / C1-C2). `levels.ts` = the list,
+    `itemCount`, and dev-mode checks (≥4 items a lesson, unique ids, unique pictures in a words lesson, valid answers).
+  - `songs.ts` - the built-in songs: **public-domain only**.
+- `src/lib/`:
+  - `quiz.ts` - turns a lesson into questions: "choice" (4 answers; picture answers show their Hebrew under them) and
+    "order" (words to put in order; the sentence is read aloud in English). Songs: missing word, a line in order, what a
+    word means (needs 4 words with Hebrew).
+  - `speech.ts` - the phone's own voice (speechSynthesis, en-US + Hebrew for instructions). Android traps handled:
+    cancel only while speaking and speak 80 ms later, `resume()` first, voices with `_`. A 3 s watchdog shows a
+    "no sound" notice. `onDone(stopped)` per utterance (onend, or a poll because Android may never fire it),
+    `isSpeaking`/`onSpeaking`/`stopSpeaking` for the stop button. Letters are said as "the letter A" (spelled names
+    like "ay" were read as "I").
+  - `profiles.ts` / `progress.ts` - children and their stars (best per lesson), localStorage. Every level and lesson
+    is open: the child picks freely (no unlocking).
+  - `songs.ts` - the family's own songs (localStorage `my-english-songs`, this phone only), YouTube id from a link.
+  - `lyrics.ts` - from a YouTube link: the title (YouTube oEmbed, then noembed.com), the lyrics (lrclib.net, free, no
+    key), and `pickWords` (words to learn, with Hebrew from the levels' dictionary).
+  - `translate.ts` - Hebrew for song lines/words via MyMemory (free, no key, ~5,000 characters a day per phone;
+    Google's free endpoint answers 429). Machine translation: the UI says to check it.
+  - `auth.ts` - **unfinished and unused**: an admin password + recovery code and hashed 4-digit child codes, all on the
+    phone (`Profile.pin` is the optional field for it). Parked when the owner chose to keep everything on the phone
+    for now; the real wish (a parent who sees every child's progress from his own phone and is the only one who
+    deletes) needs the cloud - see below.
+- `src/screens/` - `Levels.tsx` (home + a level), `Lesson.tsx` (learn cards → quiz → result; the story reader and the
+  ordering exercise with ✕ and drag-and-drop by pointer events), `Songs.tsx` (list, editor with automatic lyrics and
+  translation, the song screen with the YouTube video pinned on top), `Reader.tsx` (the playback bar for long texts:
+  ⏮ ⏹ ▶/⏸ ⏭, sentence by sentence; pause = stop and remember the sentence), `Profiles.tsx`, `ui.tsx` (top bar,
+  stars, the no-sound notice, the floating stop button).
+- Styles: `src/styles.css` (base) + `src/vivid.css` (the theme, on by default; `?calm` in the address turns it off):
+  a **deep purple background** (picked 20/12/2026 from `docs/bg-options-dark.png`, option 6), light text on the
+  background and dark text inside cards, sticker-like outlines, a full color per level card (level 9 black with a gold
+  outline). `theme-color` in `index.html` / `vite.config.ts` follows the background.
+
+## Rules
+- The repo is public: **kids' names, family photos or personal details never go into it** (names live on the phone
+  only). Test data uses made-up names. The commit email is the GitHub noreply address set in this repo's git config.
+- **No copyrighted lyrics in the repo**: built-in songs are public-domain only; other songs are fetched or pasted on
+  the phone and stay there.
+- UI text is Hebrew, right to left; every English word or sentence is wrapped in `dir="ltr"`.
+- Keep `docs/PLAN.md` in step with the code (lesson kinds, the levels table, songs). It has CRLF line endings: edit it
+  with the Edit tool.
+- Commit and push only when the owner asks (he usually says "publish").
+- Later, if the owner asks: move profiles and stars to Supabase (a parent account that sees every child's progress
+  from his own phone and is the only one who can delete a child; kids sign in with name + 4-digit code and may create
+  a profile but not delete; stars kept locally and synced). Use a new free project in a **separate Supabase
+  organization** from his dating-app project (an extra project in a Pro org costs ~$10/month). Until then everything
+  stays on the phone (decided 20/12/2026).
