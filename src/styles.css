@@ -176,7 +176,6 @@ button:disabled { opacity: 0.45; cursor: default; }
   display: flex; align-items: center; gap: 6px; padding: 12px 18px; border-radius: 999px; border: 3px solid #1d1442;
   background: #e8453c; color: #fff; font-size: 1.15rem; font-weight: 900; box-shadow: 0 4px 0 #1d1442; }
 .found { color: #0a8a3a; font-weight: 800; margin: 0; }
-.vivid .found { color: #006b2c; }
 
 /* putting words in order: X on each word, dragging */
 .chip { touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; }

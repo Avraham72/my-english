@@ -5,16 +5,16 @@
   --accent: #ff4d00;
   --right: #00c853;
   --wrong: #ff1744;
-  background: #ffe14d;
+  --on-dark: #fff; /* text on the dark background */
+  --muted-dark: #cdbff2; /* secondary text on the dark background */
+  background: #170a33;
 }
+/* the background: deep purple, darker toward the bottom (chosen 20/12/2026) */
 .vivid body {
-  background:
-    radial-gradient(circle at 15% 10%, #ff7ac8 0 120px, transparent 121px),
-    radial-gradient(circle at 90% 30%, #4dd2ff 0 90px, transparent 91px),
-    radial-gradient(circle at 10% 85%, #7cf06a 0 110px, transparent 111px),
-    linear-gradient(170deg, #ffe14d 0%, #ffb02e 55%, #ff7a3d 100%);
+  background: linear-gradient(180deg, #34195e 0%, #170a33 100%);
   background-attachment: fixed;
   min-height: 100dvh;
+  color: var(--on-dark);
 }
 
 /* cards: white with a thick dark outline and a solid shadow, like stickers */
@@ -23,6 +23,10 @@
   box-shadow: 0 6px 0 var(--ink);
   border-radius: 24px;
 }
+/* inside white cards and controls the text stays dark */
+.vivid .card, .vivid .notice, .vivid .chip, .vivid .field input, .vivid .field textarea, .vivid .appbar-btn,
+.vivid .back, .vivid .who, .vivid .mini, .vivid .total, .vivid .avatar { color: var(--ink); }
+.vivid .card .muted, .vivid .notice .muted, .vivid .chip .muted { color: var(--muted); }
 .vivid .card:active:not(:disabled) { box-shadow: 0 2px 0 var(--ink); transform: translateY(4px); }
 
 .vivid .logo {
@@ -32,7 +36,7 @@
   text-shadow: 0 5px 0 var(--ink);
   font-size: 2.7rem;
 }
-.vivid .hero p { font-weight: 800; color: var(--ink); }
+.vivid .hero p { font-weight: 800; color: var(--on-dark); }
 
 /* levels: a full color card per level, white text */
 .vivid .level { background: var(--c); color: #fff; }
@@ -78,13 +82,13 @@
 .vivid .back, .vivid .who, .vivid .mini {
   background: #fff; border: 3px solid var(--ink); box-shadow: 0 4px 0 var(--ink);
 }
-.vivid .topbar h1 { color: var(--ink); font-weight: 900; }
+.vivid .topbar h1 { color: var(--on-dark); font-weight: 900; }
 .vivid .total { background: #fff; border: 3px solid var(--ink); border-radius: 99px; padding: 4px 12px; }
 
 .vivid .progress { background: #ffffff99; border: 3px solid var(--ink); height: 16px; }
 .vivid .progress div { background: linear-gradient(90deg, #ff2d7a, #00b2ff); }
-.vivid .instruction { color: var(--ink); font-weight: 900; }
-.vivid .muted { color: var(--muted); }
+.vivid .instruction { color: var(--on-dark); font-weight: 900; }
+.vivid .muted { color: var(--muted-dark); }
 
 .vivid .chip { border: 3px solid var(--ink); box-shadow: 0 4px 0 var(--ink); }
 .vivid .chip.on { background: #fff36b; }
@@ -105,11 +109,16 @@
   backdrop-filter: blur(6px); }
 .vivid .appbar-btn { border: 3px solid var(--ink); box-shadow: 0 3px 0 var(--ink); }
 .vivid .appbar-btn.on { background: #ff2d7a; color: #fff; }
+.vivid .appbar-inner .muted { color: var(--muted); }
 .vivid .option-sub { color: var(--ink); }
 .vivid .option.right .option-sub, .vivid .option.wrong .option-sub { color: #fff; }
 .vivid .video { border: 4px solid var(--ink); box-shadow: 0 6px 0 var(--ink); }
-.vivid .section-title { color: var(--ink); font-weight: 900; }
+.vivid .section-title { color: var(--on-dark); font-weight: 900; }
 .vivid .word-chip { background: #fff; }
 .vivid .field textarea, .vivid .field input { border: 3px solid var(--ink); }
 .vivid .btn.next { background: #00c853; }
-.vivid .video-dock { background: linear-gradient(#ffd23fee, #ffc23aee); border-radius: 0 0 18px 18px; }
+.vivid .video-dock { background: #2c1552f0; border-radius: 0 0 18px 18px; }
+.vivid .link { color: var(--muted-dark); }
+.vivid .found { color: #7cf06a; }
+.vivid .field-error { color: #ff8f8f; }
+.vivid .progress { background: #ffffff33; border-color: #fff; }
