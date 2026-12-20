@@ -1,6 +1,5 @@
 // Stars per lesson for one profile, kept on the phone (localStorage). 0-3 stars per lesson.
-import { LEVELS, type Level } from "../content/levels";
-import type { Profile } from "./profiles";
+import type { Level } from "../content/levels";
 
 const key = (profileId: string) => `my-english-p-${profileId}`;
 export type Progress = Record<string, number>; // lesson id -> best stars
@@ -29,15 +28,3 @@ export function starsFor(correct: number, total: number): number {
 
 export const levelStars = (level: Level, p: Progress) =>
   level.lessons.reduce((sum, l) => sum + (p[l.id] ?? 0), 0);
-
-/** A level opens when it's at or below the profile's starting level, or the one before has 2/3 of its stars. */
-export function levelOpen(index: number, p: Progress, profile: Profile): boolean {
-  if (index <= profile.startLevel) return true;
-  const prev = LEVELS[index - 1];
-  return levelStars(prev, p) >= Math.ceil(prev.lessons.length * 3 * (2 / 3));
-}
-
-/** A lesson opens when the one before it has a star - or always, in a level below the starting level. */
-export const lessonOpen = (levelIndex: number, lessonIndex: number, p: Progress, profile: Profile) =>
-  levelIndex < profile.startLevel || lessonIndex === 0 ||
-  (p[LEVELS[levelIndex].lessons[lessonIndex - 1].id] ?? 0) >= 1;

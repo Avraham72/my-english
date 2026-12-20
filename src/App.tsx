@@ -40,7 +40,7 @@ export default function App() {
         if (profile?.id === p.id) { setProfile(null); saveCurrentId(null); }
       }} />;
   else if (screen.name === "level")
-    view = <LevelScreen levelIndex={screen.level} profile={profile} progress={progress}
+    view = <LevelScreen levelIndex={screen.level} progress={progress}
       onBack={() => setScreen({ name: "home" })}
       onLevel={(level) => setScreen({ name: "level", level })}
       onOpen={(lesson) => {

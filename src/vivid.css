@@ -98,3 +98,5 @@
 .vivid .level-tab.on { background: var(--c); color: #fff; text-shadow: 0 1px 0 #0005; }
 .vivid .level-tab:disabled { opacity: 1; filter: grayscale(1); }
 .vivid .notice { border: 4px solid var(--ink); box-shadow: 0 6px 0 var(--ink); }
+.vivid .family { display: inline-block; background: #fff; color: var(--ink); border: 3px solid var(--ink);
+  border-radius: 99px; padding: 2px 14px; margin-top: 6px; box-shadow: 0 3px 0 var(--ink); }

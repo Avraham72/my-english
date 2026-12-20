@@ -10,6 +10,7 @@ export function ProfilesScreen({ profiles, onPick, onAdd, onDelete }:
     <main className="screen">
       <header className="hero">
         <div className="logo" dir="ltr">My English</div>
+        <div className="family">משפחת הקטונים</div>
         <p>מי לומד היום?</p>
       </header>
       <div className="grid">
@@ -71,7 +72,7 @@ export function NewProfileScreen({ onSave, onBack }: { onSave: (p: Profile) => v
         </button>
         <button className={`card choice ${young === false ? "on" : ""}`} onClick={() => setYoung(false)}>
           <b>🦅 גדול/ה - כבר קורא/ת</b>
-          <span className="muted">בוחרים רמת התחלה. היא וכל הרמות שלפניה פתוחות.</span>
+          <span className="muted">בוחרים מאיזו רמה להתחיל. אפשר לעבור לכל רמה בכל זמן.</span>
         </button>
       </div>
 
