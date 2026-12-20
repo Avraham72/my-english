@@ -1,0 +1,241 @@
+import { useState } from "react";
+import type { Lesson } from "../content/types";
+import { starsFor } from "../lib/progress";
+import { makeQuiz, type Question } from "../lib/quiz";
+import { speak, speakHe } from "../lib/speech";
+import { Stars, TopBar } from "./ui";
+
+type Props = { lesson: Lesson; young: boolean; onBack: () => void; onDone: (stars: number) => void };
+
+export default function LessonScreen({ lesson, young, onBack, onDone }: Props) {
+  const [phase, setPhase] = useState<"learn" | "quiz" | "result">("learn");
+  const [quiz, setQuiz] = useState<Question[]>([]);
+  const [correct, setCorrect] = useState(0);
+  const [round, setRound] = useState(0); // a new quiz each time, so its component starts over
+
+  const startQuiz = () => {
+    const qs = makeQuiz(lesson, young);
+    setQuiz(qs); setCorrect(0); setRound((r) => r + 1); setPhase("quiz");
+    announce(qs[0], undefined, young);
+  };
+
+  if (phase === "learn") return <Learn lesson={lesson} young={young} onBack={onBack} onQuiz={startQuiz} />;
+
+  if (phase === "quiz")
+    return <Quiz key={round} questions={quiz} young={young} onBack={onBack}
+      onFinish={(right) => { setCorrect(right); onDone(starsFor(right, quiz.length)); setPhase("result"); }} />;
+
+  const stars = starsFor(correct, quiz.length);
+  return (
+    <main className="screen center">
+      <div className="big-pic">{stars === 3 ? "🏆" : stars > 0 ? "🎉" : "💪"}</div>
+      <h2>{stars === 3 ? "מושלם!" : stars > 0 ? "יפה מאוד!" : "כמעט! עוד ניסיון"}</h2>
+      <p>{correct} מתוך {quiz.length} נכונות</p>
+      <div className="result-stars"><Stars n={stars} /></div>
+      <div className="row">
+        <button className="btn ghost" onClick={() => setPhase("learn")}>ללמוד שוב</button>
+        <button className="btn ghost" onClick={startQuiz}>חידון שוב</button>
+      </div>
+      <button className="btn wide" onClick={onBack}>חזרה לשיעורים</button>
+    </main>
+  );
+}
+
+/** Speaks a question as it opens: for the young the Hebrew instruction first (when it changed), then the English. */
+function announce(q: Question, prev: Question | undefined, young: boolean) {
+  const sayHe = young && (!prev || prev.instruction !== q.instruction);
+  if (sayHe) speakHe(q.instruction);
+  if (q.type === "choice" && q.audio) speak(q.audio, { queue: sayHe });
+}
+
+// ---------- Learning before the quiz ----------
+type Card = { big: string; bigText?: boolean; sub?: string; en: string; he: string; say: string };
+
+function cardsOf(lesson: Lesson): Card[] {
+  switch (lesson.kind) {
+    case "words": return lesson.words.map((w) => ({ big: w.pic, en: w.en, he: w.he, say: w.say ?? w.en }));
+    case "order": return lesson.sentences.map((w) => ({ big: w.pic, en: w.en, he: w.he, say: w.en }));
+    case "letters":
+      return lesson.letters.map((l) => ({
+        big: l.upper + l.upper.toLowerCase(), bigText: true, sub: l.word.pic,
+        en: l.word.en, he: l.word.he, say: `${l.name}. ${l.word.en}`,
+      }));
+    default: return [];
+  }
+}
+
+function Learn({ lesson, young, onBack, onQuiz }: { lesson: Lesson; young: boolean; onBack: () => void; onQuiz: () => void }) {
+  const [i, setI] = useState(0);
+
+  if (lesson.kind === "story") return <StoryReader lesson={lesson} onBack={onBack} onQuiz={onQuiz} />;
+  if (lesson.kind === "dialog") {
+    const l = lesson.lines[i];
+    const last = i === lesson.lines.length - 1;
+    const play = () => { speak(l.q); speak(l.a, { queue: true }); };
+    return (
+      <main className="screen">
+        <TopBar title={lesson.title} onBack={onBack} />
+        <p className="muted center">לוחצים כדי לשמוע את השיחה ({i + 1}/{lesson.lines.length})</p>
+        <button className="card dialog-card" onClick={play}>
+          <div className="big-pic small">{l.pic}</div>
+          <div className="bubble q"><b dir="ltr">{l.q}</b><span className="muted">{l.qHe}</span></div>
+          <div className="bubble a"><b dir="ltr">{l.a}</b><span className="muted">{l.aHe}</span></div>
+        </button>
+        <div className="row">
+          <button className="btn ghost" onClick={() => { speak(l.q, { slow: true }); speak(l.a, { slow: true, queue: true }); }}>🐢 לאט</button>
+          {last ? <button className="btn" onClick={onQuiz}>לחידון! 🎯</button>
+            : <button className="btn" onClick={() => setI(i + 1)}>הבא ←</button>}
+        </div>
+      </main>
+    );
+  }
+
+  const cards = cardsOf(lesson);
+  const c = cards[i];
+  const last = i === cards.length - 1;
+  const hint = "לוחצים על התמונה כדי לשמוע";
+  return (
+    <main className="screen">
+      <TopBar title={lesson.title} onBack={onBack} />
+      <p className="muted center">
+        {young && <button className="mini" onClick={() => speakHe(hint)} aria-label="הקראה">🔈</button>}
+        {hint} ({i + 1}/{cards.length})
+      </p>
+      <button className="card big-card" onClick={() => speak(c.say)}>
+        <div className={c.bigText ? "big-letter" : "big-pic"} dir="ltr">{c.big}</div>
+        {c.sub && <div className="big-pic small">{c.sub}</div>}
+        <div className={c.en.includes(" ") ? "word sentence" : "word"} dir="ltr">{c.en}</div>
+        <div className="muted">{c.he}</div>
+      </button>
+      <div className="row">
+        <button className="btn ghost" onClick={() => speak(c.say, { slow: true })}>🐢 לאט</button>
+        {last ? <button className="btn" onClick={onQuiz}>לחידון! 🎯</button>
+          : <button className="btn" onClick={() => { setI(i + 1); speak(cards[i + 1].say); }}>הבא ←</button>}
+      </div>
+    </main>
+  );
+}
+
+function StoryReader({ lesson, onBack, onQuiz }: { lesson: Extract<Lesson, { kind: "story" }>; onBack: () => void; onQuiz: () => void }) {
+  const [showHe, setShowHe] = useState(false);
+  const readAll = () => lesson.lines.forEach((l, i) => speak(l.en, { queue: i > 0 }));
+  return (
+    <main className="screen">
+      <TopBar title={lesson.title} onBack={onBack} />
+      <div className="center big-pic small">{lesson.pic}</div>
+      <div className="row">
+        <button className="btn ghost" onClick={readAll}>🔊 להקריא הכול</button>
+        <button className="btn ghost" onClick={() => setShowHe(!showHe)}>{showHe ? "להסתיר תרגום" : "תרגום 🇮🇱"}</button>
+      </div>
+      <div className="card story">
+        {lesson.lines.map((l) => (
+          <button key={l.en} className="story-line" onClick={() => speak(l.en)}>
+            <span dir="ltr">{l.en}</span>
+            {showHe && <span className="muted">{l.he}</span>}
+          </button>
+        ))}
+      </div>
+      <p className="muted center">לוחצים על משפט כדי לשמוע אותו</p>
+      <button className="btn wide" onClick={onQuiz}>לשאלות! 🎯</button>
+    </main>
+  );
+}
+
+// ---------- The quiz ----------
+function Quiz({ questions, young, onBack, onFinish }:
+  { questions: Question[]; young: boolean; onBack: () => void; onFinish: (correct: number) => void }) {
+  const [n, setN] = useState(0);
+  const [right, setRight] = useState(0);
+  const [done, setDone] = useState<null | boolean>(null); // null = not answered yet; else right/wrong
+  const q = questions[n];
+
+  const answered = (ok: boolean, say?: string) => {
+    setDone(ok);
+    if (ok) setRight((r) => r + 1);
+    if (ok) speak("Great!");
+    if (say) speak(say, { queue: ok });
+  };
+
+  const next = () => {
+    const total = right; // already counted
+    if (n + 1 >= questions.length) return onFinish(total);
+    announce(questions[n + 1], q, young);
+    setN(n + 1); setDone(null);
+  };
+
+  return (
+    <main className="screen">
+      <TopBar title={`חידון ${n + 1}/${questions.length}`} onBack={onBack} />
+      <div className="progress"><div style={{ width: `${(n / questions.length) * 100}%` }} /></div>
+      <p className="center instruction">
+        {young && <button className="mini" onClick={() => speakHe(q.instruction)} aria-label="הקראה">🔈</button>}
+        {q.instruction}
+      </p>
+      {q.type === "choice"
+        ? <Choice key={n} q={q} done={done} onAnswer={answered} />
+        : <Order key={n} q={q} done={done} onAnswer={answered} />}
+      {done !== null && (
+        <button className="btn wide" onClick={next}>{done ? "כל הכבוד! " : ""}המשך ←</button>
+      )}
+    </main>
+  );
+}
+
+function Choice({ q, done, onAnswer }:
+  { q: Extract<Question, { type: "choice" }>; done: boolean | null; onAnswer: (ok: boolean, say?: string) => void }) {
+  const [picked, setPicked] = useState<number | null>(null);
+  return (
+    <>
+      <div className="center prompt">
+        {q.pic && <div className="big-pic">{q.pic}</div>}
+        {q.text && <div className="prompt-text" dir="ltr">{q.text}</div>}
+        {q.textHe && <div className="muted">{q.textHe}</div>}
+        {q.audio && <button className="btn round" onClick={() => speak(q.audio!)} aria-label="לשמוע">🔊</button>}
+      </div>
+      <div className={q.textOptions ? "list" : "grid"}>
+        {q.options.map((o, i) => {
+          const state = done === null ? "" : i === q.answer ? "right" : i === picked ? "wrong" : "";
+          return (
+            <button key={i} className={`card option ${q.textOptions ? "text" : ""} ${state}`}
+              onClick={() => { if (done !== null) return; setPicked(i); onAnswer(i === q.answer, q.after); }}>
+              {o.pic ? <span className="tile-pic">{o.pic}</span> : <span className="option-label" dir="ltr">{o.label}</span>}
+            </button>
+          );
+        })}
+      </div>
+    </>
+  );
+}
+
+function Order({ q, done, onAnswer }:
+  { q: Extract<Question, { type: "order" }>; done: boolean | null; onAnswer: (ok: boolean, say?: string) => void }) {
+  // Chips are tracked by their index in the pool, so the same word twice still works.
+  const [placed, setPlaced] = useState<number[]>([]);
+  const free = q.pool.map((_, i) => i).filter((i) => !placed.includes(i));
+
+  const place = (i: number) => {
+    if (done !== null) return;
+    const next = [...placed, i];
+    setPlaced(next);
+    if (next.length === q.pool.length) onAnswer(next.map((j) => q.pool[j]).join(" ") === q.sentence, q.sentence);
+  };
+
+  return (
+    <>
+      <div className="center prompt">
+        <div className="big-pic">{q.pic}</div>
+        <div className="muted">{q.textHe}</div>
+      </div>
+      <div className={`card answer-line ${done === null ? "" : done ? "right" : "wrong"}`} dir="ltr">
+        {placed.length === 0 && <span className="muted">לוחצים על המילים לפי הסדר</span>}
+        {placed.map((i) => (
+          <button key={i} className="chip on" onClick={() => done === null && setPlaced(placed.filter((j) => j !== i))}>{q.pool[i]}</button>
+        ))}
+      </div>
+      {done === false && <p className="center" dir="ltr"><b>{q.sentence}</b></p>}
+      <div className="chips" dir="ltr">
+        {free.map((i) => <button key={i} className="chip" onClick={() => place(i)}>{q.pool[i]}</button>)}
+      </div>
+    </>
+  );
+}

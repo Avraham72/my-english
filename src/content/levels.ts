@@ -1,82 +1,39 @@
-// The course content. Every word: the English word, its Hebrew meaning and a picture (an emoji for now).
-// A lesson needs at least 4 words (the quiz shows 4 answers).
+import { level0 } from "./level0";
+import { level1 } from "./level1";
+import { level2 } from "./level2";
+import { level3 } from "./level3";
+import { level4 } from "./level4";
+import { level5 } from "./level5";
+import { level6 } from "./level6";
+import type { Lesson, Level } from "./types";
 
-export type Word = { en: string; he: string; pic: string };
-export type Lesson = { id: string; title: string; pic: string; words: Word[] };
-export type Level = { id: string; title: string; subtitle: string; color: string; lessons: Lesson[] };
+export type * from "./types";
 
-export const LEVELS: Level[] = [
-  {
-    id: "l1",
-    title: "רמה 1 - מילים ראשונות",
-    subtitle: "שומעים, רואים ומכירים",
-    color: "#ff8a3d",
-    lessons: [
-      {
-        id: "animals",
-        title: "חיות",
-        pic: "🐶",
-        words: [
-          { en: "dog", he: "כלב", pic: "🐶" },
-          { en: "cat", he: "חתול", pic: "🐱" },
-          { en: "fish", he: "דג", pic: "🐟" },
-          { en: "bird", he: "ציפור", pic: "🐦" },
-          { en: "horse", he: "סוס", pic: "🐴" },
-          { en: "cow", he: "פרה", pic: "🐮" },
-        ],
-      },
-      {
-        id: "colors",
-        title: "צבעים",
-        pic: "🎨",
-        words: [
-          { en: "red", he: "אדום", pic: "🟥" },
-          { en: "blue", he: "כחול", pic: "🟦" },
-          { en: "green", he: "ירוק", pic: "🟩" },
-          { en: "yellow", he: "צהוב", pic: "🟨" },
-          { en: "black", he: "שחור", pic: "⬛" },
-          { en: "white", he: "לבן", pic: "⬜" },
-        ],
-      },
-      {
-        id: "numbers",
-        title: "מספרים",
-        pic: "🔢",
-        words: [
-          { en: "one", he: "אחת", pic: "1️⃣" },
-          { en: "two", he: "שתיים", pic: "2️⃣" },
-          { en: "three", he: "שלוש", pic: "3️⃣" },
-          { en: "four", he: "ארבע", pic: "4️⃣" },
-          { en: "five", he: "חמש", pic: "5️⃣" },
-        ],
-      },
-      {
-        id: "food",
-        title: "אוכל",
-        pic: "🍎",
-        words: [
-          { en: "apple", he: "תפוח", pic: "🍎" },
-          { en: "banana", he: "בננה", pic: "🍌" },
-          { en: "bread", he: "לחם", pic: "🍞" },
-          { en: "milk", he: "חלב", pic: "🥛" },
-          { en: "water", he: "מים", pic: "💧" },
-          { en: "pizza", he: "פיצה", pic: "🍕" },
-        ],
-      },
-    ],
-  },
-  {
-    id: "l2",
-    title: "רמה 2 - הבית והמשפחה",
-    subtitle: "בקרוב",
-    color: "#3d9bff",
-    lessons: [],
-  },
-  {
-    id: "l3",
-    title: "רמה 3 - משפטים קצרים",
-    subtitle: "בקרוב",
-    color: "#8a5cff",
-    lessons: [],
-  },
-];
+export const LEVELS: Level[] = [level0, level1, level2, level3, level4, level5, level6];
+
+/** How many quiz questions a lesson has (its stars come from them). */
+export function itemCount(lesson: Lesson): number {
+  switch (lesson.kind) {
+    case "letters": return lesson.letters.length;
+    case "words": return lesson.words.length;
+    case "order": return lesson.sentences.length;
+    case "dialog": return lesson.lines.length;
+    case "story": return lesson.questions.length;
+  }
+}
+
+// Content checks while developing: at least 4 items a lesson, unique lesson ids, unique pictures in a words lesson
+// (a "hear it, pick the picture" question with two same pictures can't be answered).
+if (import.meta.env.DEV) {
+  const ids = new Set<string>();
+  for (const level of LEVELS)
+    for (const lesson of level.lessons) {
+      if (ids.has(lesson.id)) console.error("lesson id twice:", lesson.id);
+      ids.add(lesson.id);
+      if (itemCount(lesson) < 4) console.error("lesson with fewer than 4 items:", lesson.id);
+      if (lesson.kind === "words" && new Set(lesson.words.map((w) => w.pic)).size !== lesson.words.length)
+        console.error("same picture twice in:", lesson.id);
+      if (lesson.kind === "story")
+        for (const q of lesson.questions) if (q.answer < 0 || q.answer > 3) console.error("bad answer in:", lesson.id, q.q);
+    }
+}

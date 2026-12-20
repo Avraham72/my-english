@@ -63,3 +63,62 @@ button:disabled { opacity: 0.45; cursor: default; }
 .btn.wide { width: 100%; }
 .btn.round { width: 96px; height: 96px; border-radius: 50%; font-size: 2.6rem; padding: 0; }
 .result-stars { font-size: 3rem; color: #f5b400; }
+
+/* ---------- profiles ---------- */
+.hero.small { padding: 0; }
+.hero.small .logo { font-size: 1.8rem; }
+.profile-wrap { position: relative; display: grid; }
+.delete { position: absolute; top: -6px; inset-inline-start: -6px; border: none; background: #fff; border-radius: 50%;
+  width: 38px; height: 38px; box-shadow: 0 2px 6px #0002; }
+.tile.add { border-style: dashed; }
+.link { background: none; border: none; color: var(--muted); text-decoration: underline; align-self: center; }
+.field { display: flex; flex-direction: column; gap: 8px; }
+.field > span { font-weight: 800; }
+.field input { font: inherit; font-size: 1.2rem; padding: 12px 14px; border-radius: 14px; border: 3px solid #f0e3cf; background: #fff; }
+.field input:focus { outline: none; border-color: var(--accent); }
+.avatars { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+.avatar { font-size: 1.9rem; border: 3px solid transparent; background: #fff; border-radius: 14px; padding: 4px 0; }
+.avatar.on { border-color: var(--accent); }
+.choice { text-align: start; display: flex; flex-direction: column; gap: 4px; }
+.choice.small { padding: 10px 14px; font-weight: 700; }
+.choice.on { border-color: var(--accent); background: #fff3e8; }
+.who { display: flex; align-items: center; gap: 8px; border: none; background: #fff; border-radius: 999px;
+  padding: 6px 14px 6px 10px; font-weight: 800; box-shadow: 0 2px 0 #f0e3cf; }
+.who-avatar { font-size: 1.6rem; }
+.topbar-end { margin-inline-start: auto; }
+.total { font-weight: 800; font-size: 1.1rem; }
+
+/* ---------- lessons ---------- */
+.mini { border: none; background: #fff; border-radius: 50%; width: 34px; height: 34px; margin-inline-end: 6px; box-shadow: 0 2px 0 #f0e3cf; }
+.instruction { font-size: 1.15rem; font-weight: 700; margin: 0; }
+.progress { height: 10px; background: #f0e3cf; border-radius: 99px; overflow: hidden; }
+.progress div { height: 100%; background: var(--accent); transition: width 0.3s; }
+.big-letter { font-size: 6rem; font-weight: 900; color: var(--ink); line-height: 1; }
+.big-pic.small { font-size: 3.4rem; }
+.word.sentence { font-size: 1.6rem; text-align: center; }
+.prompt { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.prompt-text { font-size: 1.5rem; font-weight: 800; text-align: center; }
+.list { display: flex; flex-direction: column; gap: 10px; }
+.option.text { min-height: 64px; padding: 12px; }
+.option-label { font-size: 1.25rem; font-weight: 700; }
+.grid .option-label { font-size: 2.2rem; font-weight: 900; }
+
+.dialog-card { display: flex; flex-direction: column; gap: 10px; align-items: stretch; }
+.bubble { display: flex; flex-direction: column; gap: 2px; padding: 10px 14px; border-radius: 18px; text-align: start; }
+.bubble b { font-size: 1.25rem; text-align: left; }
+.bubble.q { background: #eaf3ff; margin-inline-end: 30px; }
+.bubble.a { background: #fff3e8; margin-inline-start: 30px; }
+
+.story { display: flex; flex-direction: column; gap: 4px; padding: 10px; }
+.story-line { display: flex; flex-direction: column; gap: 2px; text-align: left; border: none; background: none;
+  padding: 8px; border-radius: 12px; font-size: 1.15rem; line-height: 1.45; }
+.story-line .muted { text-align: right; }
+.story-line:active { background: #fff3e8; }
+
+.answer-line { min-height: 70px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: flex-start; }
+.answer-line.right { border-color: var(--right); background: #e9fbf1; }
+.answer-line.wrong { border-color: var(--wrong); background: #fff0f0; }
+.chips { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+.chip { border: 3px solid #f0e3cf; background: #fff; border-radius: 14px; padding: 10px 16px; font-size: 1.25rem;
+  font-weight: 800; box-shadow: 0 3px 0 #f0e3cf; }
+.chip.on { border-color: var(--accent); }
