@@ -29,6 +29,51 @@ if (ok) {
   speechSynthesis.addEventListener?.("voiceschanged", pickVoices);
 }
 
+// iPhone traps:
+// - with the ring/silent switch on "silent", Safari mutes web sound (speech too) unless the page's audio session is
+//   "playback": set navigator.audioSession (iOS 17+), and on the first tap also play a silent <audio>, which does the
+//   same on older iOS.
+// - speech must first start inside a tap: on the first tap speak an empty utterance right away (not after a timeout).
+// - utterances that get garbage-collected never fire onend: keep a reference until they end.
+const isIos = typeof navigator !== "undefined" &&
+  (/iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1));
+const keep = new Set<SpeechSynthesisUtterance>();
+
+function silentWav() {
+  // 0.1 s of silence, 8 kHz mono 8-bit
+  const n = 800, b = new Uint8Array(44 + n), v = new DataView(b.buffer);
+  const s = (o: number, t: string) => [...t].forEach((c, i) => (b[o + i] = c.charCodeAt(0)));
+  s(0, "RIFF"); v.setUint32(4, 36 + n, true); s(8, "WAVEfmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true);
+  v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true);
+  v.setUint16(34, 8, true); s(36, "data"); v.setUint32(40, n, true); b.fill(128, 44);
+  let bin = ""; b.forEach((x) => (bin += String.fromCharCode(x)));
+  return "data:audio/wav;base64," + btoa(bin);
+}
+
+if (ok && isIos) {
+  try {
+    const session = (navigator as unknown as { audioSession?: { type: string } }).audioSession;
+    if (session) session.type = "playback";
+  } catch { /* older iOS */ }
+  let unlocked = false;
+  const unlock = () => {
+    if (unlocked) return;
+    unlocked = true;
+    try {
+      const a = new Audio(silentWav());
+      a.setAttribute("playsinline", "");
+      void a.play().catch(() => {});
+    } catch { /* no audio element */ }
+    if (!speechSynthesis.speaking) {
+      const u = new SpeechSynthesisUtterance(" ");
+      u.volume = 0;
+      speechSynthesis.speak(u);
+    }
+    ["touchend", "click"].forEach((t) => document.removeEventListener(t, unlock, true));
+  };
+  ["touchend", "click"].forEach((t) => document.addEventListener(t, unlock, true));
+}
+
 export const canSpeak = ok;
 
 // ---- whether speech works on this phone: "unknown" until something is spoken ----
@@ -69,15 +114,18 @@ function say(text: string, lang: string, voice: SpeechSynthesisVoice | null, rat
   if (voice) u.voice = voice;
   u.rate = rate;
   u.onstart = () => { heard = true; clearTimeout(watchdog); report("ok"); };
-  u.onend = () => me.finish(false);
+  keep.add(u);
+  u.onend = () => { keep.delete(u); me.finish(false); };
   u.onerror = (e) => {
+    keep.delete(u);
     if (e.error !== "interrupted" && e.error !== "canceled") report("silent");
     me.finish(true);
   };
   const go = () => { speechSynthesis.resume(); speechSynthesis.speak(u); };
   if (!queue && (speechSynthesis.speaking || speechSynthesis.pending)) {
     speechSynthesis.cancel();
-    setTimeout(go, 80);
+    // Android drops speech said right after cancel; iPhone drops speech said outside the tap - so wait only on Android
+    if (isIos) go(); else setTimeout(go, 80);
   } else go();
   watchSpeaking();
   if (!heard) {
