@@ -210,7 +210,7 @@ body:has(.reader-bar) .stop-speech { display: none; }
 .list-row input { width: 26px; height: 26px; margin: 0; flex: none; accent-color: #ff2d7a; }
 .list-row .mini { flex: none; width: 40px; height: 40px; margin: 0; }
 .list-text { min-width: 0; display: flex; flex-direction: column; overflow-wrap: anywhere; }
-.sources { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.sources { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .source { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 4px; cursor: pointer; }
 .source.off { opacity: 0.45; }
 .source input { position: absolute; inset: 0; opacity: 0; width: 100%; cursor: pointer; }

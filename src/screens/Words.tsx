@@ -128,10 +128,11 @@ export function WordListEditor({ list, onSave, onDelete, onBack }:
     await add(found, failed);
   };
 
-  const fileInput = (accept: string, icon: string, label: string) => (
+  /** `camera` = opens the back camera right away (on some Android phones the picture chooser shows only the gallery). */
+  const fileInput = (accept: string, icon: string, label: string, camera = false) => (
     <label className={`card source ${busy ? "off" : ""}`}>
       <span className="source-pic">{icon}</span><b>{label}</b>
-      <input type="file" accept={accept} multiple disabled={!!busy} onChange={(e) => {
+      <input type="file" accept={accept} multiple={!camera} capture={camera ? "environment" : undefined} disabled={!!busy} onChange={(e) => {
         const files = [...(e.target.files ?? [])];
         e.target.value = ""; // so the same file can be chosen again
         void importFiles(files);
@@ -160,12 +161,14 @@ export function WordListEditor({ list, onSave, onDelete, onBack }:
 
       <h2 className="section-title">איך מוסיפים מילים?</h2>
       <div className="sources">
-        {fileInput("image/*", "📷", "תמונה")}
+        {fileInput("image/*", "📷", "לצלם", true)}
+        {fileInput("image/*", "🖼️", "תמונה מהגלריה")}
         {fileInput(".docx,.xlsx,.pdf,.txt,.csv,.tsv,application/pdf,text/plain,text/csv", "📄", "קובץ")}
         <button className="card source" disabled={!!busy} onClick={() => setTyping(!typing)}>
           <span className="source-pic">⌨️</span><b>הקלדה</b>
         </button>
       </div>
+      <p className="muted center">מצלמים מקרוב, ישר ובאור טוב. יש כמה דפים? מצלמים אותם אחד אחרי השני.</p>
       {typing && (
         <div className="field">
           <textarea value={typed} rows={5} dir="auto" aria-label="מילים להוספה" placeholder={"borrow = לשאול\nvillage\nbrave"}
