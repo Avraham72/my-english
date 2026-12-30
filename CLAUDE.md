@@ -6,7 +6,8 @@ the app for the family; `docs/PLAN.md` (Hebrew) is the full plan: lesson kinds, 
 
 ## Basics
 - Vite 7 + React 19 + TypeScript, a PWA (`vite-plugin-pwa`, autoUpdate). No server of our own, no AI, free.
-  The lessons work offline; only songs use the internet (the YouTube video, finding lyrics, translation).
+  The lessons work offline; songs use the internet (the YouTube video, finding lyrics, translation), and so do the
+  family's word lists for translation and the first picture/PDF.
 - Hosting: GitHub Pages from the **public** repo github.com/Avraham72/my-english → https://avraham72.github.io/my-english/.
   Every push to `main` deploys by itself (`.github/workflows/pages.yml`, ~1-2 min). Check a deploy with
   `gh run watch`, then grep the live `assets/index-*.js` for a new string.
@@ -26,7 +27,7 @@ the app for the family; `docs/PLAN.md` (Hebrew) is the full plan: lesson kinds, 
   `node -e "..."` (bash eats them): put the script in a file with a quoted heredoc.
 
 ## Code map
-- `src/App.tsx` - the screens state machine (profiles, new-profile, home, level, lesson, songs, song, song-edit), the
+- `src/App.tsx` - the screens state machine (profiles, new-profile, home, level, lesson, songs, song, song-edit, words, words-edit, words-practice), the
   "next step" after a quiz (`nextLesson`: next lesson, else the next level's first), and the fixed top bar.
 - `src/content/` - all the learning content:
   - `types.ts` - lesson kinds: `letters`, `words` (also sentences), `order`, `dialog`, `story`, `song`.
@@ -49,13 +50,19 @@ the app for the family; `docs/PLAN.md` (Hebrew) is the full plan: lesson kinds, 
     key), and `pickWords` (words to learn, with Hebrew from the levels' dictionary).
   - `translate.ts` - Hebrew for song lines/words via MyMemory (free, no key, ~5,000 characters a day per phone;
     Google's free endpoint answers 429). Machine translation: the UI says to check it.
+  - `wordlists.ts` - the family's word lists (localStorage `my-english-wordlists`, shared on the phone) and what each child
+    knows (`my-english-w-<profile id>`: right answers in a row, 2 = known, -1 = last one wrong), `pickRound` (10 words).
+  - `parseWords.ts` - any text → English + Hebrew pairs, by alphabet; `ocr` handles short Hebrew misread as Latin.
+  - `importFile.ts` - reads a picture (tesseract.js), PDF (pdfjs), docx/xlsx (fflate), txt/csv **on the phone**; all lazy.
+    The OCR files are served from `ocr/` by the `ocrFiles` plugin in `vite.config.ts` (from node_modules, not in git),
+    kept out of the PWA precache and cached on first use (`runtimeCaching`).
   - `auth.ts` - **unfinished and unused**: an admin password + recovery code and hashed 4-digit child codes, all on the
     phone (`Profile.pin` is the optional field for it). Parked when the owner chose to keep everything on the phone
     for now; the real wish (a parent who sees every child's progress from his own phone and is the only one who
     deletes) needs the cloud - see below.
 - `src/screens/` - `Levels.tsx` (home + a level), `Lesson.tsx` (learn cards → quiz → result; the story reader and the
   ordering exercise with ✕ and drag-and-drop by pointer events), `Songs.tsx` (list, editor with automatic lyrics and
-  translation, the song screen with the YouTube video pinned on top), `Reader.tsx` (the playback bar for long texts:
+  translation, the song screen with the YouTube video pinned on top), `Words.tsx` (the word lists, their editor, practice), `Reader.tsx` (the playback bar for long texts:
   ⏮ ⏹ ▶/⏸ ⏭, sentence by sentence; pause = stop and remember the sentence), `Profiles.tsx`, `ui.tsx` (top bar,
   stars, the no-sound notice, the floating stop button).
 - Styles: `src/styles.css` (base) + `src/vivid.css` (the theme, on by default; `?calm` in the address turns it off):

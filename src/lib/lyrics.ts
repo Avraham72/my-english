@@ -71,7 +71,7 @@ const STOP = new Set(("the a an and or but so to of in on at for with from by is
   "baby like know i'm you're it's that's let's i'll i've i'd we're they're ain't uh na la da").split(" "));
 
 /** Every English word the app already knows, with its Hebrew (from the levels and the built-in songs). */
-function dictionary(): Map<string, string> {
+export function dictionary(): Map<string, string> {
   const d = new Map<string, string>();
   const add = (en: string, he: string) => {
     const k = en.toLowerCase();

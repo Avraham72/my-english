@@ -202,3 +202,31 @@ button:disabled { opacity: 0.45; cursor: default; }
 .rb-pos { font-weight: 900; min-width: 48px; text-align: center; }
 .story-line.reading { background: #fff36b; box-shadow: inset 4px 0 0 #ff2d7a; }
 body:has(.reader-bar) .stop-speech { display: none; }
+
+/* ---------- the family's word lists ---------- */
+.who-name { max-width: 5.5em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.list-row { display: flex; align-items: center; gap: 12px; padding: 12px 14px; }
+.list-row label { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; }
+.list-row input { width: 26px; height: 26px; margin: 0; flex: none; accent-color: #ff2d7a; }
+.list-row .mini { flex: none; width: 40px; height: 40px; margin: 0; }
+.list-text { min-width: 0; display: flex; flex-direction: column; overflow-wrap: anywhere; }
+.sources { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.source { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 4px; cursor: pointer; }
+.source.off { opacity: 0.45; }
+.source input { position: absolute; inset: 0; opacity: 0; width: 100%; cursor: pointer; }
+.source:focus-within { outline: 3px solid #00b2ff; }
+.source-pic { font-size: 2rem; line-height: 1.2; }
+.word-rows { display: flex; flex-direction: column; gap: 8px; }
+.word-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 34px; gap: 6px; align-items: center; }
+.word-row input { font: inherit; font-size: 1.05rem; padding: 9px 10px; border-radius: 12px; border: 3px solid #1d1442; background: #fff; color: #1d1442; min-width: 0; }
+.word-row input::placeholder { color: #c0392b; opacity: 0.7; }
+.word-row input.auto { background: #fff7c2; }
+.word-row .mini { margin: 0; }
+.word-he { font-size: 1.5rem; font-weight: 700; }
+/* a question with only the Hebrew word: it is the question, so it is big */
+.prompt > .muted:only-child { font-size: 1.8rem; font-weight: 800; color: inherit; }
+@media (max-width: 430px) {
+  .appbar-inner { gap: 6px; padding: 8px; }
+  .appbar-btn { padding: 6px 8px; gap: 4px; font-size: 0.92rem; }
+  .who-name { max-width: 3.6em; }
+}

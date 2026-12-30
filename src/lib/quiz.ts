@@ -1,10 +1,12 @@
 // Turns a lesson into quiz questions. Two engines: "choice" (4 answers) and "order" (put the words in order).
 import type { Lesson, Word } from "../content/types";
+import type { ListWord } from "./wordlists";
 
 /** An answer: text, or a picture with its Hebrew meaning under it (`sub`). */
 export type Option = { label?: string; pic?: string; sub?: string };
 
-export type Question =
+/** `word` = which word of a family list it asks about, to remember what the child knows. */
+export type Question = { word?: string } & (
   | {
       type: "choice";
       instruction: string; // Hebrew, spoken for young profiles
@@ -18,7 +20,7 @@ export type Question =
       textOptions: boolean; // options are text (smaller tiles, one per row when long)
       ltrOptions?: boolean; // false = Hebrew options (right-to-left)
     }
-  | { type: "order"; instruction: string; pic: string; textHe: string; sentence: string; pool: string[] };
+  | { type: "order"; instruction: string; pic: string; textHe: string; sentence: string; pool: string[]; letters?: boolean /* spelling: the pool is letters, not words */ });
 
 export function shuffle<T>(a: T[]): T[] {
   const b = [...a];
@@ -148,4 +150,40 @@ function songQuiz(lesson: Extract<Lesson, { kind: "song" }>): Question[] {
     }
 
   return shuffle(qs);
+}
+
+// ---------- the family's own word lists ----------
+const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+
+/** 3 wrong answers that differ from the right word and from each other in both languages; `spare` fills up short lists. */
+function wrongWords(right: ListWord, all: ListWord[], spare: ListWord[]): ListWord[] {
+  const picked: ListWord[] = [];
+  for (const w of [...shuffle(all), ...shuffle(spare)]) {
+    if (picked.length === 3) break;
+    if (w.he.trim() && [right, ...picked].every((x) => !same(x.en, w.en) && !same(x.he, w.he))) picked.push(w);
+  }
+  return picked;
+}
+
+function spelling(w: ListWord): Question {
+  const letters = [...w.en];
+  let pool = shuffle(letters);
+  for (let t = 0; t < 5 && pool.join("") === w.en; t++) pool = shuffle(letters);
+  return { type: "order", letters: true, instruction: "מסדרים את האותיות למילה", pic: "✏️", textHe: w.he, sentence: w.en, pool };
+}
+
+/** One question per word, in turns: what it means, how to say it, what was heard, and spelling. */
+export function wordsQuiz(round: ListWord[], all: ListWord[], spare: ListWord[]): Question[] {
+  return shuffle(round).map((w, i): Question => {
+    const canSpell = /^[a-z']{3,10}$/i.test(w.en);
+    const type = w.he.trim() ? i % 4 : 2; // without a translation: only by ear
+    if (type === 3 && canSpell) return { ...spelling(w), word: w.en };
+    const items = shuffle([w, ...wrongWords(w, all, spare)]);
+    const base = { type: "choice" as const, word: w.en, answer: items.indexOf(w), after: w.en, textOptions: true };
+    if (type === 1)
+      return { ...base, instruction: "איך אומרים את זה באנגלית?", textHe: w.he, options: items.map((x) => ({ label: x.en })) };
+    if (type === 2)
+      return { ...base, instruction: "מה שמעתם?", audio: w.en, options: items.map((x) => ({ label: x.en })) };
+    return { ...base, instruction: "מה פירוש המילה?", audio: w.en, text: w.en, options: items.map((x) => ({ label: x.he })), ltrOptions: false };
+  });
 }

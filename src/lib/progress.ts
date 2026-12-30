@@ -1,5 +1,6 @@
 // Stars per lesson for one profile, kept on the phone (localStorage). 0-3 stars per lesson.
 import type { Level } from "../content/levels";
+import { deleteKnown } from "./wordlists";
 
 const key = (profileId: string) => `my-english-p-${profileId}`;
 export type Progress = Record<string, number>; // lesson id -> best stars
@@ -18,7 +19,10 @@ export function saveStars(profileId: string, progress: Progress, lessonId: strin
   return next;
 }
 
-export const deleteProgress = (profileId: string) => localStorage.removeItem(key(profileId));
+export function deleteProgress(profileId: string) {
+  localStorage.removeItem(key(profileId));
+  deleteKnown(profileId);
+}
 
 /** Stars for a quiz result: all right = 3, 80% = 2, half = 1. */
 export function starsFor(correct: number, total: number): number {

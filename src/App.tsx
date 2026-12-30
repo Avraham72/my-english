@@ -6,10 +6,12 @@ import { loadCurrentId, loadProfiles, saveCurrentId, saveProfiles, type Profile 
 import { deleteProgress, loadProgress, saveStars, type Progress } from "./lib/progress";
 import { allSongs, loadMySongs, saveMySongs } from "./lib/songs";
 import { speakHe } from "./lib/speech";
+import { loadKnown, loadLists, loadPicked, saveAnswer, saveLists, savePicked, type Known, type WordList } from "./lib/wordlists";
 import LessonScreen from "./screens/Lesson";
 import { HomeScreen, LevelScreen } from "./screens/Levels";
 import { NewProfileScreen, ProfilesScreen } from "./screens/Profiles";
 import { SongEditor, SongsScreen } from "./screens/Songs";
+import { WordListEditor, WordListsScreen, WordsPractice } from "./screens/Words";
 import { AppBar, SpeechNotice, StopSpeech } from "./screens/ui";
 
 type Screen =
@@ -20,7 +22,10 @@ type Screen =
   | { name: "lesson"; level: number; lesson: Lesson }
   | { name: "songs" }
   | { name: "song"; song: SongLesson }
-  | { name: "song-edit"; song?: SongLesson };
+  | { name: "song-edit"; song?: SongLesson }
+  | { name: "words" }
+  | { name: "words-edit"; list?: WordList }
+  | { name: "words-practice"; lists: WordList[] };
 
 /** The lesson after this one: the next in its level, else the first of the next level. */
 function nextLesson(level: number, lessonId: string): { level: number; lesson: Lesson } | null {
@@ -35,12 +40,15 @@ export default function App() {
   const [profile, setProfile] = useState<Profile | null>(() => profiles.find((p) => p.id === loadCurrentId()) ?? null);
   const [progress, setProgress] = useState<Progress>(() => (profile ? loadProgress(profile.id) : {}));
   const [mySongs, setMySongs] = useState<SongLesson[]>(loadMySongs);
+  const [lists, setLists] = useState<WordList[]>(loadLists);
+  const [picked, setPicked] = useState<string[]>(loadPicked);
+  const [known, setKnown] = useState<Known>(() => (profile ? loadKnown(profile.id) : {}));
   const [screen, setScreen] = useState<Screen>(() =>
     profile ? { name: "home" } : profiles.length ? { name: "profiles" } : { name: "new-profile" });
   const songs = allSongs(mySongs);
 
   const pick = (p: Profile, then: Screen = { name: "home" }) => {
-    setProfile(p); saveCurrentId(p.id); setProgress(loadProgress(p.id)); setScreen(then);
+    setProfile(p); saveCurrentId(p.id); setProgress(loadProgress(p.id)); setKnown(loadKnown(p.id)); setScreen(then);
   };
   const openLesson = (level: number, lesson: Lesson) => {
     if (profile?.young && lesson.kind !== "story") speakHe("לוחצים על הכרטיס כדי לשמוע");
@@ -49,6 +57,9 @@ export default function App() {
   const stars = (lessonId: string) => (n: number) => {
     if (profile) setProgress((p) => saveStars(profile.id, p, lessonId, n));
   };
+
+  const storeLists = (l: WordList[]) => { setLists(l); saveLists(l); };
+  const storePicked = (ids: string[]) => { setPicked(ids); savePicked(ids); };
 
   let view: ReactNode;
   if (screen.name === "new-profile" || (!profile && profiles.length === 0))
@@ -97,17 +108,40 @@ export default function App() {
         const list = mySongs.filter((x) => x.id !== editing.id);
         setMySongs(list); saveMySongs(list); setScreen({ name: "songs" });
       } : undefined} />;
-  } else
+  } else if (screen.name === "words")
+    view = <WordListsScreen lists={lists} known={known} picked={picked} onPick={storePicked}
+      onAdd={() => setScreen({ name: "words-edit" })}
+      onEdit={(list) => setScreen({ name: "words-edit", list })}
+      onPractice={(l) => setScreen({ name: "words-practice", lists: l })} />;
+  else if (screen.name === "words-edit") {
+    const editing = screen.list;
+    view = <WordListEditor list={editing} onBack={() => setScreen({ name: "words" })}
+      onSave={(l) => {
+        storeLists(editing ? lists.map((x) => (x.id === l.id ? l : x)) : [l, ...lists]);
+        if (!editing) storePicked([l.id]); // a new list is the one to practice now
+        setScreen({ name: "words" });
+      }}
+      onDelete={editing ? () => {
+        storeLists(lists.filter((x) => x.id !== editing.id));
+        storePicked(picked.filter((id) => id !== editing.id));
+        setScreen({ name: "words" });
+      } : undefined} />;
+  } else if (screen.name === "words-practice")
+    view = <WordsPractice lists={screen.lists} known={known} young={profile.young}
+      onBack={() => setScreen({ name: "words" })}
+      onAnswer={(en, ok) => setKnown((k) => saveAnswer(profile.id, k, en, ok))} />;
+  else
     view = <HomeScreen progress={progress} onOpen={(level) => setScreen({ name: "level", level })} />;
 
   // the fixed top bar: on every screen once a child is chosen
   const inApp = profile && screen.name !== "profiles" && screen.name !== "new-profile";
-  const section = screen.name.startsWith("song") ? "songs" : "home";
+  const section = screen.name.startsWith("song") ? "songs" : screen.name.startsWith("words") ? "words" : "home";
   return (
     <>
       {inApp && <AppBar profile={profile} active={section}
         onHome={() => setScreen({ name: "home" })}
         onSongs={() => setScreen({ name: "songs" })}
+        onWords={() => setScreen({ name: "words" })}
         onProfile={() => setScreen({ name: "profiles" })} />}
       {view}
       <StopSpeech />

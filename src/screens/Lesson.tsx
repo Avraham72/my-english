@@ -55,7 +55,7 @@ export default function LessonScreen({ lesson, young, onBack, onDone, next, back
 }
 
 /** Speaks a question as it opens: for the young the Hebrew instruction first (when it changed), then the English. */
-function announce(q: Question, prev: Question | undefined, young: boolean) {
+export function announce(q: Question, prev: Question | undefined, young: boolean) {
   const sayHe = young && (!prev || prev.instruction !== q.instruction);
   if (sayHe) speakHe(q.instruction);
   if (q.type === "choice" && q.audio) speak(q.audio, { queue: sayHe });
@@ -157,8 +157,9 @@ function StoryReader({ lesson, onBack, onQuiz }: { lesson: Extract<Lesson, { kin
 }
 
 // ---------- The quiz ----------
-function Quiz({ questions, young, onBack, onFinish }:
-  { questions: Question[]; young: boolean; onBack: () => void; onFinish: (correct: number) => void }) {
+export function Quiz({ questions, young, onBack, onFinish, onAnswer }:
+  { questions: Question[]; young: boolean; onBack: () => void; onFinish: (correct: number) => void;
+    onAnswer?: (q: Question, ok: boolean) => void }) {
   const [n, setN] = useState(0);
   const [right, setRight] = useState(0);
   const [done, setDone] = useState<null | boolean>(null); // null = not answered yet; else right/wrong
@@ -166,6 +167,7 @@ function Quiz({ questions, young, onBack, onFinish }:
 
   const answered = (ok: boolean, say?: string) => {
     setDone(ok);
+    onAnswer?.(q, ok);
     if (ok) setRight((r) => r + 1);
     if (ok) speak("Great!");
     if (say) speak(say, { queue: ok });
@@ -226,7 +228,7 @@ function Choice({ q, done, onAnswer }:
 
 function Order({ q, done, onAnswer }:
   { q: Extract<Question, { type: "order" }>; done: boolean | null; onAnswer: (ok: boolean, say?: string) => void }) {
-  // Chips are tracked by their index in the pool, so the same word twice still works.
+  // Chips (words, or letters when spelling) are tracked by their index in the pool, so the same word twice still works.
   const [placed, setPlaced] = useState<number[]>([]);
   // a word being dragged: where the finger is
   const [drag, setDrag] = useState<{ i: number; x: number; y: number } | null>(null);
@@ -272,17 +274,17 @@ function Order({ q, done, onAnswer }:
     window.addEventListener("pointerup", up);
   };
 
-  const check = () => onAnswer(placed.map((j) => q.pool[j]).join(" ") === q.sentence, q.sentence);
+  const check = () => onAnswer(placed.map((j) => q.pool[j]).join(q.letters ? "" : " ") === q.sentence, q.sentence);
 
   return (
     <>
       <div className="center prompt">
         <div className="big-pic">{q.pic}</div>
         <div className="muted">{q.textHe}</div>
-        <button className="btn ghost listen" onClick={() => speak(q.sentence)}>🔊 לשמוע את המשפט באנגלית</button>
+        <button className="btn ghost listen" onClick={() => speak(q.sentence)}>{q.letters ? "🔊 לשמוע את המילה" : "🔊 לשמוע את המשפט באנגלית"}</button>
       </div>
       <div className={`card answer-line ${done === null ? "" : done ? "right" : "wrong"}`} dir="ltr">
-        {placed.length === 0 && <span className="muted" dir="rtl">לוחצים על המילים או גוררים אותן לכאן</span>}
+        {placed.length === 0 && <span className="muted" dir="rtl">{q.letters ? "לוחצים על האותיות או גוררים אותן לכאן" : "לוחצים על המילים או גוררים אותן לכאן"}</span>}
         {placed.map((i, n) => (
           <span key={i} data-slot={n} className={`chip on placed ${drag?.i === i ? "dragging" : ""}`} onPointerDown={startDrag(i)}>
             {q.pool[i]}
