@@ -53,6 +53,8 @@ the app for the family; `docs/PLAN.md` (Hebrew) is the full plan: lesson kinds, 
   - `wordlists.ts` - the family's word lists (localStorage `my-english-wordlists`, shared on the phone) and what each child
     knows (`my-english-w-<profile id>`: right answers in a row, 2 = known, -1 = last one wrong), `pickRound` (10 words).
   - `parseWords.ts` - any text → English + Hebrew pairs, by alphabet; `ocr` handles short Hebrew misread as Latin.
+  - `cleanPicture.ts` - two cleaned versions of every photo (stripes of a photographed screen, shadows) and the score that
+    picks the better reading.
   - `importFile.ts` - reads a picture (tesseract.js), PDF (pdfjs), docx/xlsx (fflate), txt/csv **on the phone**; all lazy.
     The OCR files are served from `ocr/` by the `ocrFiles` plugin in `vite.config.ts` (from node_modules, not in git),
     kept out of the PWA precache and cached on first use (`runtimeCaching`).

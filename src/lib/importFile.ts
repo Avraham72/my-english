@@ -2,6 +2,8 @@
 // Word/Excel) are loaded only when they are needed; pictures and PDF need the internet the first time.
 // Table rows come out as one line with tabs between the cells.
 
+import { readingScore, versionsOf } from "./cleanPicture";
+
 export type Progress = (text: string) => void;
 export type ReadResult = { text: string; ocr: boolean };
 
@@ -121,7 +123,7 @@ async function readPdf(file: File, onProgress: Progress): Promise<ReadResult> {
   try {
     const pdf = await task.promise.catch(() => { throw new ImportError("לא הצלחתי לפתוח את הקובץ. אולי הוא פגום או נעול בסיסמה."); });
     const lines: string[] = [];
-    const scans: HTMLCanvasElement[] = [];
+    const scans: HTMLCanvasElement[][] = [];
     for (let n = 1; n <= Math.min(pdf.numPages, MAX_PAGES); n++) {
       const page = await pdf.getPage(n);
       const items = (await page.getTextContent()).items.flatMap((i) => ("str" in i && i.str.trim()
@@ -132,7 +134,7 @@ async function readPdf(file: File, onProgress: Progress): Promise<ReadResult> {
         const canvas = document.createElement("canvas");
         canvas.width = viewport.width; canvas.height = viewport.height;
         await page.render({ canvas, viewport }).promise;
-        scans.push(canvas);
+        scans.push(versionsOf(canvas, canvas.width, canvas.height));
         continue;
       }
       // pieces at the same height are one line; a wide gap between them is a new column
@@ -175,31 +177,25 @@ function joinRow(row: Piece[]): string {
 
 // ---------- pictures ----------
 const NEEDS_NET = "כדי לקרוא תמונה או PDF בפעם הראשונה צריך אינטרנט. מתחברים ומנסים שוב.";
-const MAX_SIDE = 2200;
 
-/** The picture upright, in gray, and not too big for the phone. */
-async function pictureOf(file: File): Promise<HTMLCanvasElement> {
+/** The picture upright and cleaned, in the two versions to read. */
+async function pictureOf(file: File): Promise<HTMLCanvasElement[]> {
   const url = URL.createObjectURL(file);
   try {
     const img = new Image();
     img.src = url;
     await img.decode().catch(() => { throw new ImportError("לא הצלחתי לפתוח את התמונה. אפשר לצלם מסך שלה ולנסות שוב."); });
-    const long = Math.max(img.naturalWidth, img.naturalHeight);
-    const scale = long > MAX_SIDE ? MAX_SIDE / long : long < 1000 ? 2 : 1;
-    const canvas = document.createElement("canvas");
-    canvas.width = Math.round(img.naturalWidth * scale); canvas.height = Math.round(img.naturalHeight * scale);
-    const ctx = canvas.getContext("2d")!;
-    ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-    return canvas;
+    return versionsOf(img, img.naturalWidth, img.naturalHeight);
   } finally {
     URL.revokeObjectURL(url);
   }
 }
 
-async function readPictures(pictures: HTMLCanvasElement[], onProgress: Progress): Promise<string> {
+/** Each picture comes in a few versions; the text of the best reading is kept. */
+async function readPictures(pictures: HTMLCanvasElement[][], onProgress: Progress): Promise<string> {
   onProgress("⏳ מכין את קריאת התמונה (בפעם הראשונה זה לוקח קצת זמן)...");
-  let page = 0;
+  const all = pictures.flat().length;
+  let done = 0;
   let worker;
   try {
     const { createWorker, PSM } = await import("tesseract.js");
@@ -209,7 +205,7 @@ async function readPictures(pictures: HTMLCanvasElement[], onProgress: Progress)
       workerPath: `${base}/worker.min.js`, corePath: base, langPath: base, workerBlobURL: false,
       logger: (m) => {
         if (m.status === "recognizing text")
-          onProgress(`⏳ קורא את התמונה${pictures.length > 1 ? ` ${page}/${pictures.length}` : ""}... ${Math.round(m.progress * 100)}%`);
+          onProgress(`⏳ קורא את התמונה... ${Math.round(((done + m.progress) / all) * 100)}%`);
       },
     });
     await worker.setParameters({ tessedit_pageseg_mode: PSM.SINGLE_COLUMN, preserve_interword_spaces: "1" });
@@ -219,7 +215,16 @@ async function readPictures(pictures: HTMLCanvasElement[], onProgress: Progress)
   }
   try {
     const out: string[] = [];
-    for (const p of pictures) { page++; out.push((await worker.recognize(p)).data.text); }
+    for (const versions of pictures) {
+      let best = { text: "", score: -1 };
+      for (const v of versions) {
+        const { data } = await worker.recognize(v, {}, { text: true, tsv: true });
+        const score = readingScore(data.tsv ?? "");
+        if (score > best.score) best = { text: data.text, score };
+        done++;
+      }
+      out.push(best.text);
+    }
     return out.join("\n");
   } finally {
     void worker.terminate();
