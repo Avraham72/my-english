@@ -58,6 +58,9 @@ the app for the family; `docs/PLAN.md` (Hebrew) is the full plan: lesson kinds, 
   - `importFile.ts` - reads a picture (tesseract.js), PDF (pdfjs), docx/xlsx (fflate), txt/csv **on the phone**; all lazy.
     The OCR files are served from `ocr/` by the `ocrFiles` plugin in `vite.config.ts` (from node_modules, not in git),
     kept out of the PWA precache and cached on first use (`runtimeCaching`).
+    Traps: tesseract.js 7 fails when languages are passed as data objects (use `langPath`); page mode 4 (single column)
+    read tables best; "📷 לצלם" is a separate input with `capture`, since some Android choosers show only the gallery.
+    Before changing the cleaning, compare on several kinds of photos: evening the light fixes some and ruins others.
   - `auth.ts` - **unfinished and unused**: an admin password + recovery code and hashed 4-digit child codes, all on the
     phone (`Profile.pin` is the optional field for it). Parked when the owner chose to keep everything on the phone
     for now; the real wish (a parent who sees every child's progress from his own phone and is the only one who
